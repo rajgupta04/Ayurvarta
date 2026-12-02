@@ -1,4 +1,3 @@
-// Commit on 2026-02-16
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import html2canvas from 'html2canvas';
@@ -6,6 +5,7 @@ import jsPDF from 'jspdf';
 
 import styles from './DietPlan.module.css';
 import { getHistory, clearAssessmentHistory } from '../utils/assessmentStorage';
+import { loadProfile } from '../utils/profileStorage';
 import DietPreferencesModal from '../components/DietPreferencesModal';
 import { mockDietPlan } from '../data/mockDietPlan';
 import {
@@ -17,7 +17,7 @@ import {
   startDietPlanGeneration,
 } from '../api/diet';
 
-const POLL_INTERVAL_MS = 2500;
+const POLL_INTERVAL_MS = 1800;
 
 const toArray = (value) => (Array.isArray(value) ? value.filter(Boolean) : []);
 
@@ -25,12 +25,20 @@ const unique = (items) => {
   const seen = new Set();
   const out = [];
   items.forEach((item) => {
-    const key = String(item).trim().toLowerCase();
+    const label = typeof item === 'object' && item !== null ? item.name : item;
+    const key = String(label || '').trim().toLowerCase();
     if (!key || seen.has(key)) return;
     seen.add(key);
-    out.push(String(item));
+    out.push(typeof item === 'object' && item !== null ? item : String(item));
   });
   return out;
+};
+
+const getDoshaImage = (dominant) => {
+  const d = String(dominant || '').toLowerCase();
+  if (d.includes('vata')) return '/images/vitta.png';
+  if (d.includes('kapha')) return '/images/kapha.png';
+  return '/images/pitta.png';
 };
 
 const normalizeDietPlan = (rawPlan, fallbackSummary) => {
@@ -47,10 +55,11 @@ const normalizeDietPlan = (rawPlan, fallbackSummary) => {
       seasonalTips: { title: 'Seasonal Tips', tips: [] },
       hydration: { title: 'Hydration', points: [] },
       spices: { title: 'Spices', favor: [], moderate: [], reduce: [] },
+      viruddha_safety_checks: null,
+      rag_metadata: null,
     };
   }
 
-  // If the response is already in UI schema, keep backward compatibility.
   if (rawPlan.doshaProfile || rawPlan.dailyMealPlan || rawPlan.recommendedFoods) {
     return {
       summary: rawPlan.summary || fallbackSummary || '',
@@ -64,6 +73,8 @@ const normalizeDietPlan = (rawPlan, fallbackSummary) => {
       seasonalTips: rawPlan.seasonalTips || { title: 'Seasonal Tips', tips: [] },
       hydration: rawPlan.hydration || { title: 'Hydration', points: [] },
       spices: rawPlan.spices || { title: 'Spices', favor: [], moderate: [], reduce: [] },
+      viruddha_safety_checks: rawPlan.viruddha_safety_checks || null,
+      rag_metadata: rawPlan.rag_metadata || null,
     };
   }
 
@@ -118,7 +129,7 @@ const normalizeDietPlan = (rawPlan, fallbackSummary) => {
     doshaProfile: {
       dominant,
       secondary,
-      agni: 'Personalized',
+      agni: userProfile.agni || 'Balanced',
       goals: unique(doshaAlerts.map((d) => d?.alert).filter(Boolean)),
     },
     rasaFocus: {
@@ -129,41 +140,25 @@ const normalizeDietPlan = (rawPlan, fallbackSummary) => {
       favor: unique(canEat.slice(0, 10)),
       reduce: unique(avoid.slice(0, 10)),
     },
-    dailyMealPlan: {
-      title: 'Daily Meal Plan',
-      meals,
-    },
-    recommendedFoods: {
-      title: 'Recommended Foods',
-      icon: 'programs-icon.png',
-      items: canEat,
-    },
-    foodsToAvoid: {
-      title: 'Foods To Avoid',
-      icon: 'support-icon.png',
-      items: avoid,
-    },
-    lifestyleTips: {
-      title: 'Lifestyle Tips',
-      icon: 'support-icon.png',
-      items: lifestyleItems,
-    },
+    dailyMealPlan: { title: 'Daily Meal Plan', meals },
+    recommendedFoods: { title: 'Recommended Foods', icon: 'programs-icon.png', items: canEat },
+    foodsToAvoid: { title: 'Foods To Avoid', icon: 'support-icon.png', items: avoid },
+    lifestyleTips: { title: 'Lifestyle Tips', icon: 'support-icon.png', items: lifestyleItems },
     seasonalTips: {
       title: 'Seasonal Tips',
       tips: flexibility?.seasonal_adjustments
         ? [{ season: 'Current Season', note: flexibility.seasonal_adjustments }]
         : [],
     },
-    hydration: {
-      title: 'Hydration',
-      points: hydrationPoints,
-    },
+    hydration: { title: 'Hydration', points: hydrationPoints },
     spices: {
       title: 'Spices',
       favor: unique(toArray(foodGuidelines.spices?.can_use)),
       moderate: [],
       reduce: unique(toArray(foodGuidelines.spices?.avoid)),
     },
+    viruddha_safety_checks: rawPlan.viruddha_safety_checks || null,
+    rag_metadata: rawPlan.rag_metadata || null,
   };
 };
 
@@ -182,6 +177,7 @@ const DietPlan = () => {
   const captureRef = useRef(null);
 
   const history = useMemo(() => getHistory(), []);
+  const medicalProfile = useMemo(() => loadProfile() || {}, []);
   const hasPrakriti = history?.prakriti?.length > 0;
   const hasVikriti = history?.vikriti?.length > 0;
   const hasAgni = history?.agni?.length > 0;
@@ -189,54 +185,38 @@ const DietPlan = () => {
 
   useEffect(() => {
     let mounted = true;
-
     const loadInitial = async () => {
       try {
         const [latestJob, logsResponse] = await Promise.all([getLatestDietJob(), getDietLogs(30)]);
         if (!mounted) return;
-
         if (latestJob?.id && latestJob?.status !== 'none') {
-          setJobState({
-            id: latestJob.id,
-            status: latestJob.status,
-            message: latestJob.message || '',
-          });
-
+          setJobState({ id: latestJob.id, status: latestJob.status, message: latestJob.message || '' });
           if (latestJob.status === 'completed' && latestJob.result) {
             setApiDietPlan(latestJob.result);
           }
         }
-
         setDietLogs(logsResponse?.items || []);
       } catch {
-        // Ignore unauthenticated and startup errors for first paint.
+        // Backend unreachable on first paint; user can trigger generation
       }
     };
-
     loadInitial();
-
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
     if (!jobState.id || !['queued', 'running'].includes(jobState.status)) return undefined;
-
     setIsLoading(true);
-
     const timer = window.setInterval(async () => {
       try {
         const next = await getDietJobStatus(jobState.id);
         setJobState({ id: next.id, status: next.status, message: next.message || '' });
-
         if (next.status === 'completed') {
           setApiDietPlan(next.result || null);
           setIsLoading(false);
-          setJobNotice(next.message || 'Congratulations! Your diet is ready.');
+          setJobNotice(next.message || 'Your KE-RAG diet plan is ready.');
           window.clearInterval(timer);
         }
-
         if (next.status === 'failed') {
           setError(next?.error?.message || next?.message || 'Diet generation failed. Please try again.');
           setIsLoading(false);
@@ -248,10 +228,7 @@ const DietPlan = () => {
         window.clearInterval(timer);
       }
     }, POLL_INTERVAL_MS);
-
-    return () => {
-      window.clearInterval(timer);
-    };
+    return () => window.clearInterval(timer);
   }, [jobState.id, jobState.status]);
 
   const renderListSection = (sectionData) => {
@@ -265,9 +242,18 @@ const DietPlan = () => {
           <h2>{sectionData?.title || 'Section'}</h2>
         </div>
         <ul className={styles.itemList}>
-          {items.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
+          {items.map((item, index) => {
+            if (typeof item === 'object' && item !== null) {
+              return (
+                <li key={index}>
+                  <strong>{item.name}</strong>
+                  {item.virya ? ` · ${item.virya}` : ''}
+                  {item.source ? <span className={styles.foodSourceNote}>📖 {item.source}</span> : null}
+                </li>
+              );
+            }
+            return <li key={index}>{item}</li>;
+          })}
         </ul>
       </section>
     );
@@ -276,9 +262,8 @@ const DietPlan = () => {
   const handleDownloadPNG = async () => {
     if (!captureRef.current) return;
     const canvas = await html2canvas(captureRef.current, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-    const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
-    link.href = dataUrl;
+    link.href = canvas.toDataURL('image/png');
     link.download = 'diet-plan.png';
     link.click();
   };
@@ -296,8 +281,7 @@ const DietPlan = () => {
       imgHeight = pageHeight - 20;
       imgWidth = (canvas.width * imgHeight) / canvas.height;
     }
-    const x = (pageWidth - imgWidth) / 2;
-    pdf.addImage(imgData, 'PNG', x, 10, imgWidth, imgHeight, undefined, 'FAST');
+    pdf.addImage(imgData, 'PNG', (pageWidth - imgWidth) / 2, 10, imgWidth, imgHeight, undefined, 'FAST');
     pdf.save('diet-plan.pdf');
   };
 
@@ -313,44 +297,50 @@ const DietPlan = () => {
   const getAgniType = (agniScores) => {
     const { Vishama = 0, Tikshna = 0, Manda = 0 } = agniScores;
     const max = Math.max(Vishama, Tikshna, Manda);
-    if (max === 0) return 'weak';
-    if (Vishama === max) return 'irregular';
-    if (Tikshna === max) return 'strong';
-    return 'weak';
+    if (max === 0) return 'sama';
+    if (Vishama === max) return 'vishama';
+    if (Tikshna === max) return 'tikshna';
+    return 'manda';
   };
 
-  const buildDietPayload = (preferences) => ({
-    // Vikriti answers are currently captured as Sama/Vishama/Tikshna/Manda.
-    // Map them to vata/pitta/kapha signals for backend compatibility.
-    // If direct dosha keys exist, use them first.
-    profile: {
-      prakriti: {
-        vata: history.prakriti[0]?.scores?.Vata || 0,
-        pitta: history.prakriti[0]?.scores?.Pitta || 0,
-        kapha: history.prakriti[0]?.scores?.Kapha || 0,
+  const buildDietPayload = (preferences) => {
+    const agniScores = history.agni[0]?.scores || {};
+    const agniState = getAgniType(agniScores);
+    const mergedAllergies = unique([
+      ...(preferences.allergies || []),
+      ...(medicalProfile.allergies || []),
+    ]);
+
+    return {
+      profile: {
+        prakriti: {
+          vata: history.prakriti[0]?.scores?.Vata || 0,
+          pitta: history.prakriti[0]?.scores?.Pitta || 0,
+          kapha: history.prakriti[0]?.scores?.Kapha || 0,
+        },
+        vikriti: {
+          vata: history.vikriti[0]?.scores?.Vata ?? history.vikriti[0]?.scores?.Vishama ?? 0,
+          pitta: history.vikriti[0]?.scores?.Pitta ?? history.vikriti[0]?.scores?.Tikshna ?? 0,
+          kapha: history.vikriti[0]?.scores?.Kapha ?? history.vikriti[0]?.scores?.Manda ?? 0,
+        },
+        vikritiAgni4: history.vikriti[0]?.scores || null,
+        disease: history.vikriti[0]?.disease || null,
       },
-      vikriti: {
-        vata: history.vikriti[0]?.scores?.Vata ?? history.vikriti[0]?.scores?.Vishama ?? 0,
-        pitta: history.vikriti[0]?.scores?.Pitta ?? history.vikriti[0]?.scores?.Tikshna ?? 0,
-        kapha: history.vikriti[0]?.scores?.Kapha ?? history.vikriti[0]?.scores?.Manda ?? 0,
+      health: {
+        agni: agniState,
+        ama: agniState === 'manda' ? 'high' : agniState === 'vishama' ? 'moderate' : 'low',
+        digestionIssues: medicalProfile.digestionIssues || [],
+        medicalHistory: medicalProfile.medicalHistory || [],
       },
-    },
-    health: {
-      agni: getAgniType(history.agni[0]?.scores || {}),
-      ama: 'moderate',
-    },
-    dietPreferences: {
-      dietType: preferences.dietType,
-      allergies: preferences.allergies,
-      cuisine: preferences.cuisine,
-    },
-    environment: {
-      season: preferences.season,
-    },
-    goals: {
-      primaryGoal: preferences.primaryGoal,
-    },
-  });
+      dietPreferences: {
+        dietType: preferences.dietType,
+        allergies: mergedAllergies,
+        cuisine: preferences.cuisine,
+      },
+      environment: { season: preferences.season },
+      goals: { primaryGoal: preferences.primaryGoal },
+    };
+  };
 
   const handleGeneratePlan = async (preferences) => {
     setShowPreferencesModal(false);
@@ -363,10 +353,9 @@ const DietPlan = () => {
       const job = await startDietPlanGeneration(payload);
       setJobState({ id: job.id, status: job.status, message: job.message || '' });
     } catch (err) {
-      console.warn('Backend diet generation failed, loading local Ayurvedic plan template:', err);
-      // Fallback for local testing
+      console.warn('Backend diet generation unreachable, loading local template:', err);
       setApiDietPlan(normalizeDietPlan(mockDietPlan));
-      setJobNotice('Showing offline Ayurvedic plan template. Connect the backend API for live RAG generation.');
+      setJobNotice('Backend API offline — displaying fallback template. Start FastAPI on port 8000 for live KE-RAG + Groq generation.');
       setIsLoading(false);
     }
   };
@@ -377,7 +366,6 @@ const DietPlan = () => {
       setLogError('Meal name is required.');
       return;
     }
-
     setLogError('');
     try {
       const created = await createDietLog({
@@ -411,7 +399,6 @@ const DietPlan = () => {
             <p className={styles.summary}>
               To generate your personalized Ayurvedic diet plan, you need Prakriti, Vikriti, and Agni assessments.
             </p>
-
             <div className={styles.assessmentStatus}>
               <div className={`${styles.statusItem} ${hasPrakriti ? styles.completed : styles.pending}`}>
                 <span className={styles.statusIcon}>{hasPrakriti ? '✓' : '○'}</span>
@@ -421,7 +408,6 @@ const DietPlan = () => {
                 </div>
                 {!hasPrakriti && <Link to="/assessment/prakriti" className={styles.assessmentBtn}>Take Assessment</Link>}
               </div>
-
               <div className={`${styles.statusItem} ${hasVikriti ? styles.completed : styles.pending}`}>
                 <span className={styles.statusIcon}>{hasVikriti ? '✓' : '○'}</span>
                 <div>
@@ -430,7 +416,6 @@ const DietPlan = () => {
                 </div>
                 {!hasVikriti && <Link to="/assessment/vikriti" className={styles.assessmentBtn}>Take Assessment</Link>}
               </div>
-
               <div className={`${styles.statusItem} ${hasAgni ? styles.completed : styles.pending}`}>
                 <span className={styles.statusIcon}>{hasAgni ? '✓' : '○'}</span>
                 <div>
@@ -440,7 +425,6 @@ const DietPlan = () => {
                 {!hasAgni && <Link to="/assessment/agni" className={styles.assessmentBtn}>Take Assessment</Link>}
               </div>
             </div>
-
             <div className={styles.actions}>
               <Link to="/assessment/combined" className={styles.primaryBtn}>Take All Assessments</Link>
               <Link to="/dashboard" className={styles.secondaryBtn}>Back to Dashboard</Link>
@@ -456,11 +440,10 @@ const DietPlan = () => {
       <div className={styles.dietPlan}>
         <div className={styles.planCard}>
           <div className={styles.assessmentRequired}>
-            <h1>Ready to Generate Your Diet Plan!</h1>
+            <h1>Ready to Generate Your KE-RAG Diet Plan</h1>
             <p className={styles.summary}>
-              We will start your RAG pipeline in the background and notify you when your diet is ready.
+              We will run Hybrid RAG retrieval, Groq (<code>openai/gpt-oss-120b</code>) synthesis, and Viruddha Ahara safety checks on your profile.
             </p>
-
             <div className={styles.actions}>
               <button onClick={() => setShowPreferencesModal(true)} className={styles.primaryBtn}>
                 Set Preferences & Generate Plan
@@ -469,7 +452,6 @@ const DietPlan = () => {
             </div>
           </div>
         </div>
-
         <DietPreferencesModal
           isOpen={showPreferencesModal}
           onClose={() => setShowPreferencesModal(false)}
@@ -485,7 +467,7 @@ const DietPlan = () => {
         <div className={styles.planCard}>
           <div className={styles.assessmentRequired}>
             <h1>Generating Your Personalized Diet Plan...</h1>
-            <p className={styles.summary}>{jobState.message || 'Please wait while we process your dosha profile and preferences.'}</p>
+            <p className={styles.summary}>{jobState.message || 'Running Hybrid KE-RAG & Viruddha verification...'}</p>
             <div className={styles.loader}></div>
           </div>
         </div>
@@ -506,7 +488,6 @@ const DietPlan = () => {
             </div>
           </div>
         </div>
-
         <DietPreferencesModal
           isOpen={showPreferencesModal}
           onClose={() => setShowPreferencesModal(false)}
@@ -515,7 +496,6 @@ const DietPlan = () => {
       </div>
     );
   }
-
 
   const dietData = normalizeDietPlan(apiDietPlan, jobNotice);
   const {
@@ -530,17 +510,68 @@ const DietPlan = () => {
     seasonalTips = { title: '', tips: [] },
     hydration = { title: '', points: [] },
     spices = { title: '', favor: [], moderate: [], reduce: [] },
+    viruddha_safety_checks,
+    rag_metadata,
   } = dietData;
 
   return (
     <div className={styles.dietPlan}>
       <div className={styles.planCard} ref={captureRef}>
         <h1>Your Personalized Ayurvedic Diet & Lifestyle Plan</h1>
-        <p className={styles.summary}>{jobNotice || summary}</p>
+        <p className={styles.summary}>{summary}</p>
+        {jobNotice && <p className={styles.subtle}>{jobNotice}</p>}
+
+        {(viruddha_safety_checks || rag_metadata) && (
+          <section className={styles.ragVerifyCard}>
+            <div className={styles.ragHeader}>
+              <h3 className={styles.ragTitle}>Clinical Guardrails & KE-RAG Verification</h3>
+              <div className={styles.ragStats}>
+                {viruddha_safety_checks && (
+                  <span className={`${styles.ragBadge} ${!viruddha_safety_checks.passed ? styles.ragBadgeWarn : ''}`}>
+                    {viruddha_safety_checks.passed
+                      ? `✓ Viruddha Ahara Safe (${viruddha_safety_checks.checked_rules} rules)`
+                      : '⚠ Viruddha Alert Detected'}
+                  </span>
+                )}
+                {rag_metadata && (
+                  <>
+                    <span className={styles.ragBadge}>
+                      CRAG Grounding: {Math.round((rag_metadata.grounding_score || 0) * 100)}%
+                    </span>
+                    <span className={styles.ragBadge}>
+                      {rag_metadata.model} · {rag_metadata.latency_ms} ms
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {viruddha_safety_checks?.warnings?.length > 0 && (
+              <div className={styles.warningList}>
+                <strong>Safety Notes:</strong>
+                <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                  {viruddha_safety_checks.warnings.map((w, idx) => (
+                    <li key={idx}>
+                      <strong>{w.rule}</strong> ({w.severity}): {w.reason} <em>[{w.citation}]</em>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {rag_metadata?.citations?.length > 0 && (
+              <div className={styles.citationPills}>
+                {rag_metadata.citations.map((c, idx) => (
+                  <span key={idx} className={styles.citationTag}>📖 {c.food}: {c.source}</span>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className={styles.profileCard}>
           <div className={styles.profileHeader}>
-            <img src="/images/pitta.png" alt="Dosha profile" className={styles.sectionIcon} />
+            <img src={getDoshaImage(doshaProfile?.dominant)} alt="Dosha profile" className={styles.sectionIcon} />
             <div>
               <h2>Dosha Profile</h2>
               <p className={styles.subtle}>
@@ -623,7 +654,7 @@ const DietPlan = () => {
         </section>
 
         <section className={styles.planSection}>
-          <div className={styles.sectionHeader}><h2>Diet Logger</h2></div>
+          <div className={styles.sectionHeader}><h2>Diet Logger (Adherence Feedback)</h2></div>
           <form className={styles.loggerForm} onSubmit={onCreateDietLog}>
             <select value={logForm.mealType} onChange={(e) => setLogForm((p) => ({ ...p, mealType: e.target.value }))}>
               <option>Breakfast</option>
@@ -633,7 +664,7 @@ const DietPlan = () => {
             </select>
             <input
               type="text"
-              placeholder="Meal name"
+              placeholder="Meal name (e.g., Mung Khichdi)"
               value={logForm.mealName}
               onChange={(e) => setLogForm((p) => ({ ...p, mealName: e.target.value }))}
             />
@@ -655,7 +686,7 @@ const DietPlan = () => {
           {logError ? <p className={styles.subtle}>{logError}</p> : null}
 
           <ul className={styles.itemList}>
-            {dietLogs.length === 0 ? <li>No logs yet. Start tracking your meals.</li> : null}
+            {dietLogs.length === 0 ? <li>No logs yet. Start tracking your meals to personalize future RAG reranking.</li> : null}
             {dietLogs.map((item) => (
               <li key={item.id}>
                 <strong>{item.mealType}</strong>: {item.mealName} ({item.adherence || '-'} / 5)
@@ -667,19 +698,19 @@ const DietPlan = () => {
         </section>
 
         <div className={styles.actions}>
+          <button className={styles.primaryBtn} onClick={() => setShowPreferencesModal(true)}>Update Preferences & Re-run RAG</button>
           <button className={styles.downloadButton} onClick={handleDownloadPNG}>Download PNG</button>
           <button className={styles.downloadButton} onClick={handleDownloadPDF}>Download PDF</button>
-          <button className={styles.regenerateButton} onClick={() => setShowRegenerateConfirm(true)}>Regenerate Plan</button>
-          <span className={styles.printIcon} onClick={handleDownloadPDF} title="Download PDF">🖨️</span>
+          <button className={styles.regenerateButton} onClick={() => setShowRegenerateConfirm(true)}>Reset Assessments</button>
         </div>
 
         {showRegenerateConfirm && (
           <div className={styles.modal}>
             <div className={styles.modalContent}>
-              <h3>Regenerate Your Diet Plan?</h3>
+              <h3>Reset Assessments & Regenerate?</h3>
               <p>This clears your current assessments and requires re-taking all core assessments.</p>
               <div className={styles.modalActions}>
-                <button className={styles.confirmBtn} onClick={handleRegeneratePlan}>Yes, Regenerate</button>
+                <button className={styles.confirmBtn} onClick={handleRegeneratePlan}>Yes, Reset</button>
                 <button className={styles.cancelBtn} onClick={() => setShowRegenerateConfirm(false)}>Cancel</button>
               </div>
             </div>

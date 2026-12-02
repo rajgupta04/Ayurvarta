@@ -1,0 +1,115 @@
+{
+  "doshas": {
+    "vata": {
+      "elements": ["Ether (Akasha)", "Air (Vayu)"],
+      "qualities": ["dry", "light", "cold", "rough", "subtle", "mobile"],
+      "pacifying_rasas": ["madhura", "amla", "lavana"],
+      "aggravating_rasas": ["katu", "tikta", "kashaya"],
+      "pacifying_gunas": ["snigdha", "guru", "ushna", "sthira"],
+      "aggravating_gunas": ["ruksha", "laghu", "sheeta", "chala"],
+      "agni_tendency": "vishama",
+      "seasons_aggravated": ["varsha", "hemanta", "shishira"],
+      "clinical_guidance": "Favor warm, freshly cooked, moist, grounding, mildly spiced, and unctuous meals at regular timings."
+    },
+    "pitta": {
+      "elements": ["Fire (Agni)", "Water (Jala)"],
+      "qualities": ["hot", "sharp", "light", "oily", "liquid", "spreading"],
+      "pacifying_rasas": ["madhura", "tikta", "kashaya"],
+      "aggravating_rasas": ["amla", "lavana", "katu"],
+      "pacifying_gunas": ["sheeta", "guru", "snigdha", "manda"],
+      "aggravating_gunas": ["ushna", "tikshna", "laghu"],
+      "agni_tendency": "tikshna",
+      "seasons_aggravated": ["grishma", "sharad"],
+      "clinical_guidance": "Favor cooling, hydrating, sweet, bitter, and astringent foods; strictly avoid excess chili, sour fermented foods, and deep-fried items."
+    },
+    "kapha": {
+      "elements": ["Earth (Prithvi)", "Water (Jala)"],
+      "qualities": ["heavy", "slow", "cool", "oily", "smooth", "dense"],
+      "pacifying_rasas": ["katu", "tikta", "kashaya"],
+      "aggravating_rasas": ["madhura", "amla", "lavana"],
+      "pacifying_gunas": ["laghu", "ruksha", "ushna", "tikshna"],
+      "aggravating_gunas": ["guru", "snigdha", "sheeta", "manda"],
+      "agni_tendency": "manda",
+      "seasons_aggravated": ["vasanta", "shishira"],
+      "clinical_guidance": "Favor light, warm, dry-cooked, stimulating foods with digestive spices; minimize heavy dairy, sugar, and iced drinks."
+    }
+  },
+  "rasas": {
+    "madhura": {
+      "english": "Sweet",
+      "elements": ["Earth", "Water"],
+      "virya": "sheeta",
+      "vipaka": "madhura",
+      "dosha_effect": { "vata": -2, "pitta": -1, "kapha": 2 }
+    },
+    "amla": {
+      "english": "Sour",
+      "elements": ["Earth", "Fire"],
+      "virya": "ushna",
+      "vipaka": "amla",
+      "dosha_effect": { "vata": -1, "pitta": 2, "kapha": 1 }
+    },
+    "lavana": {
+      "english": "Salty",
+      "elements": ["Water", "Fire"],
+      "virya": "ushna",
+      "vipaka": "madhura",
+      "dosha_effect": { "vata": -1, "pitta": 2, "kapha": 1 }
+    },
+    "katu": {
+      "english": "Pungent",
+      "elements": ["Fire", "Air"],
+      "virya": "ushna",
+      "vipaka": "katu",
+      "dosha_effect": { "vata": 2, "pitta": 2, "kapha": -2 }
+    },
+    "tikta": {
+      "english": "Bitter",
+      "elements": ["Air", "Ether"],
+      "virya": "sheeta",
+      "vipaka": "katu",
+      "dosha_effect": { "vata": 1, "pitta": -2, "kapha": -2 }
+    },
+    "kashaya": {
+      "english": "Astringent",
+      "elements": ["Air", "Earth"],
+      "virya": "sheeta",
+      "vipaka": "katu",
+      "dosha_effect": { "vata": 2, "pitta": -1, "kapha": -2 }
+    }
+  },
+  "gunas": {
+    "guru": { "english": "Heavy", "opposite": "laghu", "increases": ["kapha"], "decreases": ["vata", "pitta"] },
+    "laghu": { "english": "Light", "opposite": "guru", "increases": ["vata"], "decreases": ["kapha"] },
+    "sheeta": { "english": "Cooling", "opposite": "ushna", "increases": ["vata", "kapha"], "decreases": ["pitta"] },
+    "ushna": { "english": "Heating", "opposite": "sheeta", "increases": ["pitta"], "decreases": ["vata", "kapha"] },
+    "snigdha": { "english": "Unctuous/Oily", "opposite": "ruksha", "increases": ["kapha", "pitta"], "decreases": ["vata"] },
+    "ruksha": { "english": "Dry", "opposite": "snigdha", "increases": ["vata"], "decreases": ["kapha"] },
+    "manda": { "english": "Slow/Dull", "opposite": "tikshna", "increases": ["kapha"], "decreases": ["pitta"] },
+    "tikshna": { "english": "Sharp/Penetrating", "opposite": "manda", "increases": ["pitta"], "decreases": ["kapha"] },
+    "sthira": { "english": "Stable", "opposite": "chala", "increases": ["kapha"], "decreases": ["vata"] },
+    "chala": { "english": "Mobile", "opposite": "sthira", "increases": ["vata"], "decreases": ["kapha"] }
+  },
+  "agni_states": {
+    "sama": {
+      "label": "Sama Agni (Balanced)",
+      "dosha_link": "Tridosha equilibrium",
+      "directive": "Maintain regular meal intervals with balanced Shad-Rasa nutrition."
+    },
+    "vishama": {
+      "label": "Vishama Agni (Irregular)",
+      "dosha_link": "Vata-predominant",
+      "directive": "Serve warm, soupy, well-oiled (ghee) meals with hing, cumin, and fresh ginger at fixed hours."
+    },
+    "tikshna": {
+      "label": "Tikshna Agni (Hyperactive/Sharp)",
+      "dosha_link": "Pitta-predominant",
+      "directive": "Provide cooling, soothing, moderately sweet and bitter foods (rice, mung dal, coriander, coconut) and never skip meals."
+    },
+    "manda": {
+      "label": "Manda Agni (Sluggish/Weak)",
+      "dosha_link": "Kapha-predominant",
+      "directive": "Keep portions light and warm; stimulate digestion with dry ginger (shunthi), black pepper, turmeric, and warm water."
+    }
+  }
+}

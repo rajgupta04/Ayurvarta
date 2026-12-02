@@ -1,7 +1,7 @@
 // Commit on 2026-02-08
 import React, { useState } from 'react';
 import styles from './AgniDailyModal.module.css';
-import { saveAssessmentResult } from '../utils/assessmentStorage';
+import { saveAssessmentResult, saveAssessmentResultInDb } from '../utils/assessmentStorage';
 
 const QUESTIONS = [
   {
@@ -48,7 +48,8 @@ export default function AgniDailyModal({ open, onClose }) {
     });
     // eslint-disable-next-line no-console
     console.log('[Agni Daily] Scores:', counts);
-    saveAssessmentResult('agni', { scores: counts, type: 'daily' });
+    const entry = saveAssessmentResult('agni', { scores: counts, type: 'daily' });
+    saveAssessmentResultInDb('agni', entry);
   alert('Your daily Agni has been submitted.');
   onClose?.();
   };

@@ -1,0 +1,162 @@
+{
+  "categories": [
+    "Desha Viruddha (Habitat)",
+    "Kala Viruddha (Season/Time)",
+    "Agni Viruddha (Digestive Power)",
+    "Matra Viruddha (Quantity/Proportion)",
+    "Satmya Viruddha (Habituation)",
+    "Dosha Viruddha (Constitutional Conflict)",
+    "Samskara Viruddha (Processing/Cooking)",
+    "Virya Viruddha (Potency Conflict)",
+    "Koshtha Viruddha (Bowel Tendency)",
+    "Avastha Viruddha (Physiological State)",
+    "Krama Viruddha (Sequence/Order)",
+    "Parihara Viruddha (Contraindicated Aftercare)",
+    "Upachara Viruddha (Therapeutic Conflict)",
+    "Paka Viruddha (Cooking Defect)",
+    "Samyoga Viruddha (Incompatible Combination)",
+    "Hrid Viruddha (Palatability Conflict)",
+    "Sampad Viruddha (Ingredient Quality)",
+    "Vidhi Viruddha (Eating Rules)"
+  ],
+  "combination_rules": [
+    {
+      "id": "vr_milk_fish",
+      "name": "Milk + Fish (Samyoga & Virya Viruddha)",
+      "group_a": ["milk", "dugdha", "paneer", "curd", "yogurt", "cream", "buttermilk", "khir"],
+      "group_b": ["fish", "matsya", "salmon", "tuna", "rohu", "seafood", "prawn", "shrimp"],
+      "condition": "co_occurring",
+      "severity": "critical",
+      "citation": "Charaka Samhita, Sutrasthana 26.81",
+      "reason": "Milk is Sheeta (cooling) and Madhura, while fish is Ushna (heating); combining them obstructs micro-channels (Srotas) and provokes skin & blood toxins (Rakta Dushti)."
+    },
+    {
+      "id": "vr_milk_sour_fruit",
+      "name": "Milk + Sour/Citrus Fruits (Samyoga Viruddha)",
+      "group_a": ["milk", "dugdha", "yogurt", "curd", "paneer", "lassi"],
+      "group_b": ["lemon", "lime", "orange", "citrus", "pineapple", "strawberry", "berries", "sour mango", "grapefruit", "tamarind", "kiwi"],
+      "condition": "co_occurring",
+      "severity": "critical",
+      "citation": "Charaka Samhita, Sutrasthana 26.86",
+      "reason": "Sour fruits curdle milk in the stomach, impairing Agni and generating Ama (metabolic toxins)."
+    },
+    {
+      "id": "vr_milk_banana",
+      "name": "Milk + Banana (Samyoga Viruddha)",
+      "group_a": ["milk", "dugdha"],
+      "group_b": ["banana", "kadali"],
+      "condition": "co_occurring",
+      "severity": "medium",
+      "citation": "Ashtanga Hridaya, Sutrasthana 7",
+      "reason": "Heavy-on-heavy pairing slows digestion, dampens Agni, and increases Kapha congestion unless countered with cardamom/nutmeg and separated by time."
+    },
+    {
+      "id": "vr_honey_heated",
+      "name": "Heated / Boiled Honey (Samskara Viruddha)",
+      "group_a": ["honey", "madhu", "shahad"],
+      "group_b": ["hot tea", "boiling", "baked", "cooked honey", "heated honey", "hot water with honey", "warm milk with honey"],
+      "condition": "co_occurring_or_phrase",
+      "phrases": ["heated honey", "cooked honey", "boiled honey", "honey in hot", "honey with hot", "bake with honey", "warm honey tea"],
+      "severity": "critical",
+      "citation": "Charaka Samhita, Sutrasthana 26.84",
+      "reason": "Heating honey alters its molecular enzymes into sticky Ama-like toxins (5-hydroxymethylfurfural) that adhere to digestive channels."
+    },
+    {
+      "id": "vr_honey_ghee_equal",
+      "name": "Equal-Weight Honey + Ghee (Matra Viruddha)",
+      "group_a": ["honey", "madhu", "shahad"],
+      "group_b": ["ghee", "ghrita", "clarified butter"],
+      "condition": "equal_proportion_warning",
+      "severity": "high",
+      "citation": "Charaka Samhita, Sutrasthana 26.84",
+      "reason": "Equal quantities by weight of honey and ghee act as toxic incompatibility; always use unequal proportions if both appear in a day."
+    },
+    {
+      "id": "vr_curd_night",
+      "name": "Curd / Yogurt at Night (Kala Viruddha)",
+      "group_a": ["curd", "yogurt", "dadhi", "dahi"],
+      "group_b": ["dinner", "night", "bedtime", "evening"],
+      "condition": "co_occurring",
+      "severity": "high",
+      "citation": "Ashtanga Hridaya, Sutrasthana 8; Charaka Sutra 27",
+      "reason": "Curd is heavy and channel-obstructing (Abhishyandi); eating it at night increases Kapha/Pitta mucus and blocks Srotas."
+    },
+    {
+      "id": "vr_curd_heated",
+      "name": "Heated / Cooked Curd (Samskara Viruddha)",
+      "group_a": ["curd", "yogurt", "dadhi"],
+      "group_b": ["heated", "boiled", "fried curd", "kadhi"],
+      "condition": "co_occurring_or_phrase",
+      "phrases": ["heated curd", "boiled yogurt", "heated yogurt"],
+      "severity": "medium",
+      "citation": "Charaka Samhita, Sutrasthana 26.85",
+      "reason": "Heating curd destroys probiotic balance and aggravates Pitta."
+    },
+    {
+      "id": "vr_nightshades_dairy",
+      "name": "Nightshades + Cheese/Yogurt (Samyoga Viruddha)",
+      "group_a": ["tomato", "potato", "eggplant", "brinjal", "bell pepper", "chili"],
+      "group_b": ["cheese", "yogurt", "curd", "milk", "paneer"],
+      "condition": "co_occurring",
+      "severity": "medium",
+      "citation": "Ayurvedic Samyoga Principles",
+      "reason": "Sour/pungent nightshades paired with heavy dairy strain Pitta and Agni."
+    },
+    {
+      "id": "vr_milk_salt",
+      "name": "Milk + Salty / Fermented Foods (Samyoga Viruddha)",
+      "group_a": ["milk", "dugdha"],
+      "group_b": ["salt", "pickle", "fermented", "papad", "radish", "mooli", "garlic"],
+      "condition": "co_occurring",
+      "severity": "high",
+      "citation": "Charaka Samhita, Sutrasthana 26.82",
+      "reason": "Salty or pungent fermented items with fresh milk irritate Rakta Dhatu and skin."
+    },
+    {
+      "id": "vr_melon_dairy_grains",
+      "name": "Melons + Dairy or Heavy Grains (Samyoga Viruddha)",
+      "group_a": ["watermelon", "melon", "cantaloupe", "muskmelon"],
+      "group_b": ["milk", "yogurt", "cheese", "bread", "rice", "oats"],
+      "condition": "co_occurring",
+      "severity": "medium",
+      "citation": "Ashtanga Hridaya, Sutrasthana 7",
+      "reason": "Melons digest rapidly; pairing them with slow-digesting dairy or grains causes fermentation and bloating."
+    },
+    {
+      "id": "vr_iced_drinks_hot_meal",
+      "name": "Iced Drinks with Hot Meals (Virya & Parihara Viruddha)",
+      "group_a": ["iced", "ice water", "cold soda", "chilled drink", "ice cream"],
+      "group_b": ["hot meal", "lunch", "dinner", "soup", "khichdi", "rice", "curry"],
+      "condition": "co_occurring",
+      "severity": "high",
+      "citation": "Charaka Samhita, Sutrasthana 26.90",
+      "reason": "Freezing liquids extinguish digestive fire (Agni) during hot food digestion."
+    },
+    {
+      "id": "vr_ghee_cold_water",
+      "name": "Ghee + Cold Water Immediately (Parihara Viruddha)",
+      "group_a": ["ghee", "ghrita"],
+      "group_b": ["cold water", "ice water", "chilled water"],
+      "condition": "co_occurring",
+      "severity": "medium",
+      "citation": "Charaka Samhita, Sutrasthana 26",
+      "reason": "Cold water solidifies lipids and impairs Agni immediately after ghee intake; always sip warm water."
+    }
+  ],
+  "seasonal_rules": [
+    {
+      "food": "curd",
+      "seasons": ["grishma", "sharad", "vasanta"],
+      "severity": "medium",
+      "note": "Avoid plain curd in summer/autumn/spring; replace with diluted spiced buttermilk (Takra) at lunch.",
+      "citation": "Bhavaprakasha Nighantu"
+    },
+    {
+      "food": "iced drinks",
+      "seasons": ["hemanta", "shishira", "varsha", "vasanta"],
+      "severity": "high",
+      "note": "Chilled beverages strongly aggravate Vata and Kapha in cold/rainy seasons.",
+      "citation": "Charaka Samhita, Sutrasthana 6"
+    }
+  ]
+}

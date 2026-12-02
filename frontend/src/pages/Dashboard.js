@@ -1,5 +1,5 @@
 // Commit on 2026-02-13
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './Dashboard.module.css';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,7 +7,8 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { loadProfile } from '../utils/profileStorage';
-import { getHistory } from '../utils/assessmentStorage';
+import { getHistory, saveAssessmentResult } from '../utils/assessmentStorage';
+import { getLatestAssessments } from '../api/assessment';
 import Sidebar from '../components/Sidebar';
 import PrakritiAssessment from './PrakritiAssessment';
 import VikritiAssessment from './VikritiAssessment';
@@ -40,8 +41,27 @@ function loadSavedFood() {
 export default function Dashboard() {
   const printRef = useRef(null);
   const saved = useMemo(() => loadProfile(), []);
-  const history = useMemo(() => getHistory(), []);
+  const [history, setHistory] = useState(() => getHistory());
   const [agniOpen, setAgniOpen] = useState(false);
+
+  useEffect(() => {
+    const local = getHistory();
+    if (!local.prakriti?.length || !local.vikriti?.length || !local.agni?.length) {
+      getLatestAssessments()
+        .then((res) => {
+          const items = res?.items || {};
+          let changed = false;
+          ['prakriti', 'vikriti', 'agni'].forEach((t) => {
+            if (!local[t]?.length && items[t]) {
+              saveAssessmentResult(t, { scores: items[t].scores, disease: items[t].disease, schema: items[t].schema });
+              changed = true;
+            }
+          });
+          if (changed) setHistory(getHistory());
+        })
+        .catch(() => {});
+    }
+  }, []);
   const [showReminder, setShowReminder] = useState(true);
   const savedFood = useMemo(() => loadSavedFood(), []);
   const { userDocument, currentUser } = useAuth();
@@ -399,7 +419,7 @@ export default function Dashboard() {
         </div>
       </div>
       </div>
-  <AgniDailyModal open={agniOpen} onClose={() => setAgniOpen(false)} />
+  <AgniDailyModal open={agniOpen} onClose={() => { setAgniOpen(false); setHistory(getHistory()); }} />
     </section>
   );
 }

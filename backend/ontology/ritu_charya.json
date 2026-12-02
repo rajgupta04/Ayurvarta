@@ -1,0 +1,87 @@
+{
+  "ritus": {
+    "hemanta": {
+      "english": "Early Winter",
+      "ayana": "Dakshinayana (Visarga / Nourishing)",
+      "months": [11, 12],
+      "dosha_state": { "accumulated": "kapha", "aggravated": "vata", "pacified": "pitta" },
+      "agni_strength": "Strong (Pravara)",
+      "recommended_rasas": ["madhura", "amla", "lavana"],
+      "recommended_gunas": ["snigdha", "guru", "ushna"],
+      "favor": ["Warm nourishing soups", "Ghee", "Sesame", "Aged grains", "Warm milk with nutmeg", "Root vegetables"],
+      "reduce": ["Iced drinks", "Cold raw salads", "Excess fasting", "Light dry crackers"],
+      "citation": "Charaka Samhita, Sutrasthana 6.9-18"
+    },
+    "shishira": {
+      "english": "Late Winter",
+      "ayana": "Uttarayana (Adana / Depleting)",
+      "months": [1, 2],
+      "dosha_state": { "accumulated": "kapha", "aggravated": "vata", "pacified": "pitta" },
+      "agni_strength": "Strong (Pravara)",
+      "recommended_rasas": ["madhura", "amla", "lavana", "katu"],
+      "recommended_gunas": ["ushna", "snigdha"],
+      "favor": ["Warm spices (ginger, cinnamon)", "Millet/wheat rotis", "Mung soup", "Warm herbal teas"],
+      "reduce": ["Cold smoothies", "Chilled yogurt", "Dry stale foods"],
+      "citation": "Charaka Samhita, Sutrasthana 6.19-21"
+    },
+    "vasanta": {
+      "english": "Spring",
+      "ayana": "Uttarayana",
+      "months": [3, 4],
+      "dosha_state": { "accumulated": "pitta", "aggravated": "kapha", "pacified": "vata" },
+      "agni_strength": "Moderate to Low (Manda)",
+      "recommended_rasas": ["katu", "tikta", "kashaya"],
+      "recommended_gunas": ["laghu", "ruksha", "ushna"],
+      "favor": ["Barley (Yava)", "Mung dal", "Bitter greens", "Ginger-turmeric tea", "Unheated raw honey in room-temp water"],
+      "reduce": ["Heavy sweets", "Excess dairy/cheese", "Daytime sleeping", "Deep-fried snacks"],
+      "citation": "Charaka Samhita, Sutrasthana 6.22-26"
+    },
+    "grishma": {
+      "english": "Summer",
+      "ayana": "Uttarayana",
+      "months": [5, 6],
+      "dosha_state": { "accumulated": "vata", "aggravated": "pitta", "pacified": "kapha" },
+      "agni_strength": "Weak (Alpa)",
+      "recommended_rasas": ["madhura", "tikta", "kashaya"],
+      "recommended_gunas": ["sheeta", "snigdha", "drava"],
+      "favor": ["Basmati rice", "Cucumber", "Coconut water", "Sweet melons (alone)", "Coriander-fennel tea", "Ghee"],
+      "reduce": ["Red chilies", "Alcohol", "Sour pickles", "Excessive salt", "Direct midday sun"],
+      "citation": "Charaka Samhita, Sutrasthana 6.27-32"
+    },
+    "varsha": {
+      "english": "Monsoon",
+      "ayana": "Dakshinayana",
+      "months": [7, 8],
+      "dosha_state": { "accumulated": "pitta", "aggravated": "vata", "pacified": "kapha" },
+      "agni_strength": "Weak & Vulnerable (Vishama/Manda)",
+      "recommended_rasas": ["amla", "lavana", "madhura"],
+      "recommended_gunas": ["laghu", "ushna", "snigdha"],
+      "favor": ["Aged rice & mung khichdi", "Boiled warm water", "Fresh ginger & rock salt before meals", "Steamed vegetables"],
+      "reduce": ["Uncooked leafy greens", "Street/fermented foods", "Heavy curd", "Excessive water"],
+      "citation": "Charaka Samhita, Sutrasthana 6.33-40"
+    },
+    "sharad": {
+      "english": "Autumn",
+      "ayana": "Dakshinayana",
+      "months": [9, 10],
+      "dosha_state": { "accumulated": "kapha", "aggravated": "pitta", "pacified": "vata" },
+      "agni_strength": "Recovering (Madhyama)",
+      "recommended_rasas": ["madhura", "tikta", "kashaya"],
+      "recommended_gunas": ["laghu", "sheeta"],
+      "favor": ["Bitter gourd", "Pomegranate", "Amla", "Cow ghee", "Basmati rice", "Mung dal", "Coriander"],
+      "reduce": ["Curd", "Mustard oil", "Very spicy/sour curries", "Heavy meats"],
+      "citation": "Charaka Samhita, Sutrasthana 6.41-48"
+    }
+  },
+  "english_season_map": {
+    "winter": "hemanta",
+    "early_winter": "hemanta",
+    "late_winter": "shishira",
+    "spring": "vasanta",
+    "summer": "grishma",
+    "monsoon": "varsha",
+    "rainy": "varsha",
+    "autumn": "sharad",
+    "fall": "sharad"
+  }
+}

@@ -444,3 +444,82 @@
   .goalList { font-size: 14px; }
   .downloadButton { font-size: 15px; }
 }
+
+/* KE-RAG & Viruddha Safety Verification Panel */
+.ragVerifyCard {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(61, 90, 70, 0.25);
+  background: linear-gradient(135deg, #f5faf6 0%, #fcfbf6 100%);
+}
+
+.ragHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ragTitle {
+  margin: 0;
+  font-size: 16px;
+  color: var(--primary-green);
+}
+
+.ragStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ragBadge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e6f4ea;
+  color: #1e5b34;
+  border: 1px solid #b7dfc4;
+}
+
+.ragBadgeWarn {
+  background: #fff2f0;
+  color: #a8071a;
+  border-color: #ffa39e;
+}
+
+.warningList {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff8e6;
+  border: 1px solid #ffe08a;
+  font-size: 13px;
+  color: #5c4308;
+}
+
+.citationPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.citationTag {
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(61, 90, 70, 0.18);
+  color: var(--primary-green);
+}
+
+.foodSourceNote {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

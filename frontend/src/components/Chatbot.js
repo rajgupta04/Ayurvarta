@@ -1,87 +1,19 @@
 import React, { useRef, useState, useEffect } from 'react';
 import styles from './Chatbot.module.css';
 import {
-  sendChatToGroq,
-  getGroqApiKey,
-  setGroqApiKey,
-  getGroqModel,
-  isAiConfigured,
-  DEFAULT_MODEL
+  sendRagChat,
+  checkBackendHealth,
+  DEFAULT_MODEL,
 } from '../api/aiService';
 
 const SUGGESTIONS = [
-  'What is my Dosha?',
-  'Suggest an Ayurvedic diet',
+  'Can I drink mango milk smoothie?',
+  'Suggest a cooling Pitta lunch',
   'Daily routine for Vata',
-  'Foods to avoid for Pitta',
-  'Lifestyle tips for Kapha',
-  'What is Prakriti vs Vikriti?',
+  'Is heated honey safe?',
+  'Best spices for Manda Agni',
+  'Prakriti vs Vikriti explained',
 ];
-
-const systemPreamble = `You are AyurVarta, an intelligent, empathetic Ayurvedic wellness assistant.
-Provide clear, friendly guidance deeply rooted in classical Ayurvedic traditions (Charaka Samhita and Ashtanga Hridaya).
-Keep answers concise, actionable, and structured with bullet points where appropriate.
-Avoid diagnostic medical claims; advise consulting a certified Ayurvedic doctor (Vaidya) for severe symptoms.
-Tailor recommendations to Doshas (Vata, Pitta, Kapha) and Agni (digestive fire).`;
-
-function getHeuristicResponse(query) {
-  const q = query.toLowerCase();
-  if (q.includes('dosha') || q.includes('prakriti') || q.includes('vikriti')) {
-    return `In Ayurveda, **Prakriti** is your constitutional baseline decided at conception (Vata, Pitta, or Kapha), while **Vikriti** is your current state of imbalance.\n\n• **Vata**: Governed by Air & Ether (dry, light, cold).\n• **Pitta**: Governed by Fire & Water (hot, sharp, oily).\n• **Kapha**: Governed by Earth & Water (heavy, slow, cool).\n\nTake the **Dosha Quiz** in the navigation bar to assess your exact balance!`;
-  }
-  if (q.includes('diet') || q.includes('food') || q.includes('eat')) {
-    return `General Ayurvedic Diet Wisdom:\n\n1. **Eat seasonally (Ritucharya)**: Warm, cooked foods in winter; cooling, sweet fruits in summer.\n2. **Honor your Agni**: Eat your largest meal at noon when digestive fire peaks with the sun.\n3. **Include the 6 tastes (Shad-Rasa)**: Sweet, Sour, Salty, Pungent, Bitter, and Astringent in daily meals.\n\nVisit the **Diet Plan** page to generate a comprehensive daily chart!`;
-  }
-  if (q.includes('vata')) {
-    return `🌿 **Balancing Vata Dosha**:\n\n• **Qualities**: Dry, light, cold, mobile.\n• **Foods to Favor**: Warm, grounding soups, cooked whole grains (rice, oats), ghee, sweet root vegetables.\n• **Foods to Avoid**: Raw salads, cold drinks, dry crackers.\n• **Routine**: Consistent sleep schedule, warm oil massage (Abhyanga), gentle yoga.`;
-  }
-  if (q.includes('pitta')) {
-    return `🔥 **Balancing Pitta Dosha**:\n\n• **Qualities**: Hot, sharp, intense, oily.\n• **Foods to Favor**: Cooling foods, sweet juicy fruits, cucumbers, coconut water, coriander, mint, ghee.\n• **Foods to Avoid**: Excess chilies, fermented sour foods, alcohol, deep-fried snacks.\n• **Routine**: Avoid mid-day sun, practice calming Sheetali pranayama, rest near water or greenery.`;
-  }
-  if (q.includes('kapha')) {
-    return `💧 **Balancing Kapha Dosha**:\n\n• **Qualities**: Heavy, slow, cool, unctuous.\n• **Foods to Favor**: Warm, light, astringent and pungent foods like ginger, legumes, steamed greens, honey (unheated).\n• **Foods to Avoid**: Dairy, sweets, iced drinks, heavy fried foods.\n• **Routine**: Vigorous morning exercise, wake before 6 AM, dry body brushing (Garshana).`;
-  }
-  return `Namaste! Ayurveda views wellness as a harmonious balance of body, mind, and nature. I can help guide you with:\n\n• Determining or balancing your **Prakriti** & **Vikriti**\n• Tailoring foods according to your **Agni** (digestive strength)\n• Daily lifestyle practices (**Dinacharya**)\n\nFeel free to ask a specific question, or paste your Groq API key to unlock deep clinical AI reasoning!`;
-}
-
-// Simple text formatter for bullet points and bold
-function FormattedText({ text }) {
-  if (!text) return null;
-  const lines = text.split('\n');
-
-  return (
-    <div className={styles.msgContent}>
-      {lines.map((line, idx) => {
-        const trimmed = line.trim();
-        if (!trimmed) return <div key={idx} style={{ height: '6px' }} />;
-
-        // Bullet point
-        if (trimmed.startsWith('•') || trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-          const content = trimmed.replace(/^([•*-]|\d+\.)\s*/, '');
-          return (
-            <div key={idx} style={{ display: 'flex', gap: '6px', margin: '2px 0 2px 4px' }}>
-              <span style={{ color: 'var(--secondary-orange)', fontWeight: 'bold' }}>•</span>
-              <span>{renderBold(content)}</span>
-            </div>
-          );
-        }
-
-        // Numbered list
-        const numMatch = trimmed.match(/^(\d+)\.\s*(.*)/);
-        if (numMatch) {
-          return (
-            <div key={idx} style={{ display: 'flex', gap: '6px', margin: '2px 0 2px 4px' }}>
-              <span style={{ color: 'var(--primary-green)', fontWeight: 'bold', fontSize: '12px' }}>{numMatch[1]}.</span>
-              <span>{renderBold(numMatch[2])}</span>
-            </div>
-          );
-        }
-
-        return <p key={idx}>{renderBold(line)}</p>;
-      })}
-    </div>
-  );
-}
 
 function renderBold(str) {
   const parts = str.split(/(\*\*.*?\*\*)/g);
@@ -93,28 +25,77 @@ function renderBold(str) {
   });
 }
 
+function FormattedText({ text }) {
+  if (!text) return null;
+  const lines = text.split('\n');
+
+  return (
+    <div className={styles.msgContent}>
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) return <div key={idx} style={{ height: '6px' }} />;
+
+        if (trimmed.startsWith('•') || trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+          const content = trimmed.replace(/^([•*-])\s*/, '');
+          return (
+            <div key={idx} style={{ display: 'flex', gap: '6px', margin: '2px 0 2px 4px' }}>
+              <span style={{ color: 'var(--secondary-orange)', fontWeight: 'bold' }}>•</span>
+              <span>{renderBold(content)}</span>
+            </div>
+          );
+        }
+
+        const numMatch = trimmed.match(/^(\d+)\.\s*(.*)/);
+        if (numMatch) {
+          return (
+            <div key={idx} style={{ display: 'flex', gap: '6px', margin: '2px 0 2px 4px' }}>
+              <span style={{ color: 'var(--primary-green)', fontWeight: 'bold', fontSize: '12px' }}>
+                {numMatch[1]}.
+              </span>
+              <span>{renderBold(numMatch[2])}</span>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderBold(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [keyInput, setKeyInput] = useState('');
-  const [hasKey, setHasKey] = useState(isAiConfigured());
-  const currentModel = getGroqModel();
+  const [backendOnline, setBackendOnline] = useState(false);
+  const [activeModel, setActiveModel] = useState(DEFAULT_MODEL);
 
   const [messages, setMessages] = useState([
     {
       role: 'bot',
-      text: 'Namaste! I am AyurVarta, your Ayurvedic AI assistant powered by Groq (`' + DEFAULT_MODEL + '`). Ask me anything about your doshas, diet, or wellness routines!',
+      text: 'Namaste! I am AyurVarta KE-RAG AI, grounded in classical Ayurvedic texts and Viruddha Ahara safety rules. Ask about doshas, food pairings, or daily routines!',
+      citations: [],
+      safetyFlags: [],
     },
   ]);
 
   const listRef = useRef(null);
 
   useEffect(() => {
-    setHasKey(isAiConfigured());
-    const existing = getGroqApiKey();
-    if (existing) setKeyInput(existing);
+    if (!open) return;
+    let alive = true;
+    checkBackendHealth()
+      .then((h) => {
+        if (!alive) return;
+        setBackendOnline(Boolean(h?.groq_configured));
+        if (h?.model) setActiveModel(h.model);
+      })
+      .catch(() => {
+        if (alive) setBackendOnline(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, [open]);
 
   useEffect(() => {
@@ -122,18 +103,6 @@ const Chatbot = () => {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [messages, busy]);
-
-  const handleSaveKey = () => {
-    setGroqApiKey(keyInput.trim());
-    setHasKey(Boolean(keyInput.trim()));
-    setShowSettings(false);
-  };
-
-  const handleClearKey = () => {
-    setGroqApiKey('');
-    setKeyInput('');
-    setHasKey(false);
-  };
 
   const send = async (text) => {
     if (!text || busy) return;
@@ -146,30 +115,28 @@ const Chatbot = () => {
     setBusy(true);
 
     try {
-      if (hasKey || isAiConfigured()) {
-        const reply = await sendChatToGroq({
-          messages: newMessages,
-          systemPrompt: systemPreamble,
-        });
-        setMessages((m) => [...m, { role: 'bot', text: reply }]);
-      } else {
-        // Fallback with intelligent Ayurveda answers + notice to paste Groq key
-        const heuristic = getHeuristicResponse(userText);
-        setMessages((m) => [
-          ...m,
-          {
-            role: 'bot',
-            text: heuristic,
-          },
-        ]);
-      }
+      const res = await sendRagChat(newMessages);
+      setBackendOnline(true);
+      setMessages((m) => [
+        ...m,
+        {
+          role: 'bot',
+          text: res.reply,
+          citations: res.citations || [],
+          safetyFlags: res.safety_flags || [],
+        },
+      ]);
     } catch (err) {
-      console.error('Groq chat error:', err);
-      let errorMsg = err.message || 'Error connecting to AI service.';
-      if (err.message === 'GROQ_API_KEY_MISSING') {
-        errorMsg = 'Please paste your Groq API Key in frontend/.env (REACT_APP_GROQ_API_KEY) or open settings ⚙️ above.';
-      }
-      setMessages((m) => [...m, { role: 'bot', text: `⚠️ ${errorMsg}` }]);
+      setBackendOnline(false);
+      setMessages((m) => [
+        ...m,
+        {
+          role: 'bot',
+          text: `⚠️ Unable to reach the AyurVarta RAG API (${err.message}). Make sure the FastAPI backend is running on port 8000.`,
+          citations: [],
+          safetyFlags: [],
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -194,7 +161,6 @@ const Chatbot = () => {
 
       {open && (
         <div className={styles.panel}>
-          {/* Header */}
           <div className={styles.header}>
             <div className={styles.headerLeft}>
               <span className={styles.miniLogoWrap}>
@@ -203,61 +169,23 @@ const Chatbot = () => {
               </span>
               <div className={styles.titleArea}>
                 <div className={styles.title}>
-                  AyurVarta AI
-                  <span className={styles.modelBadge}>{currentModel.replace('openai/', '')}</span>
+                  AyurVarta KE-RAG
+                  <span className={styles.modelBadge}>{activeModel.replace('openai/', '')}</span>
+                </div>
+                <div className={styles.statusSub}>
+                  <span className={backendOnline ? styles.dotLive : styles.dotOff} />
+                  {backendOnline ? 'RAG + Viruddha Guardrail Active' : 'Checking API...'}
                 </div>
               </div>
             </div>
 
             <div className={styles.headerRight}>
-              <button
-                className={styles.iconBtn}
-                title="Groq API Key Settings"
-                onClick={() => setShowSettings(!showSettings)}
-                aria-label="Settings"
-              >
-                ⚙️
-              </button>
               <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close chatbot">
                 ×
               </button>
             </div>
           </div>
 
-          {/* Quick Settings Drawer for Groq API Key */}
-          {showSettings && (
-            <div className={styles.settingsDrawer}>
-              <div className={styles.settingsTitle}>
-                <span>Groq API Key Setup</span>
-                <span style={{ fontSize: '11px', color: hasKey ? '#27ae60' : '#e67e22' }}>
-                  {hasKey ? '● Key Active' : '○ Key Missing'}
-                </span>
-              </div>
-              <p className={styles.settingsHelp}>
-                Using Groq with model <code>{currentModel}</code>. You can paste your key in <code>frontend/.env</code>{' '}
-                or directly below for instant testing.
-              </p>
-              <input
-                type="password"
-                placeholder="gsk_..."
-                className={styles.keyInput}
-                value={keyInput}
-                onChange={(e) => setKeyInput(e.target.value)}
-              />
-              <div className={styles.settingsActions}>
-                {hasKey && (
-                  <button className={styles.clearKeyBtn} onClick={handleClearKey}>
-                    Remove Key
-                  </button>
-                )}
-                <button className={styles.saveKeyBtn} onClick={handleSaveKey}>
-                  Save Key
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Prompt Suggestions */}
           <div className={styles.suggestions}>
             {SUGGESTIONS.map((s, idx) => (
               <button key={idx} className={styles.chip} onClick={() => send(s)}>
@@ -266,13 +194,35 @@ const Chatbot = () => {
             ))}
           </div>
 
-          {/* Message History */}
           <div className={styles.messages} ref={listRef}>
             {messages.map((m, i) => (
               <div key={i} className={`${styles.msg} ${m.role === 'user' ? styles.user : styles.bot}`}>
                 <FormattedText text={m.text} />
+
+                {m.safetyFlags && m.safetyFlags.length > 0 && (
+                  <div className={styles.safetyBox}>
+                    <strong>⚠️ Viruddha Ahara Alert:</strong>
+                    {m.safetyFlags.map((flag, fi) => (
+                      <div key={fi} className={styles.safetyItem}>
+                        <span>{flag.rule}</span>
+                        <small> ({flag.citation})</small>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {m.citations && m.citations.length > 0 && (
+                  <div className={styles.citationRow}>
+                    {m.citations.map((c, ci) => (
+                      <span key={ci} className={styles.citationPill} title={c.source}>
+                        📖 {c.food}: {c.source}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
+
             {busy && (
               <div className={`${styles.msg} ${styles.bot}`}>
                 <div className={styles.typingIndicator}>
@@ -284,11 +234,10 @@ const Chatbot = () => {
             )}
           </div>
 
-          {/* Input Box */}
           <div className={styles.inputRow}>
             <input
               className={styles.input}
-              placeholder="Ask about your dosha, agni, recipes..."
+              placeholder="Ask about doshas, food pairings, agni..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -304,16 +253,6 @@ const Chatbot = () => {
               Send
             </button>
           </div>
-
-          {/* Key Status Banner */}
-          {!hasKey && (
-            <div className={styles.notice}>
-              <span>Groq key not detected in <code>.env</code>.</span>
-              <button className={styles.noticeLink} onClick={() => setShowSettings(true)}>
-                Paste Key ⚙️
-              </button>
-            </div>
-          )}
         </div>
       )}
     </div>

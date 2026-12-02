@@ -23,6 +23,11 @@ ECHO is on.
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+*.db
+*.sqlite3
 ECHO is on.
 # Python cache
 __pycache__/

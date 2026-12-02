@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import styles from './MedicalProfile.module.css';
 import pageStyles from './Assessment.module.css';
 import { loadProfile, saveProfile } from '../utils/profileStorage';
+import { getMedicalProfileFromDb, saveMedicalProfileToDb } from '../api/aiService';
 
 const enumOpts = {
   gender: ['Male', 'Female', 'Other'],
@@ -36,17 +37,36 @@ export default function MedicalProfile() {
     return Math.round(val * 10) / 10;
   }, [form.height, form.weight]);
 
+  const [savedNotice, setSavedNotice] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    getMedicalProfileFromDb()
+      .then((res) => {
+        if (alive && res?.profile && Object.keys(res.profile).length) {
+          setForm((prev) => ({ ...prev, ...res.profile }));
+          saveProfile(res.profile);
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   useEffect(() => {
     setForm(f => ({ ...f, bmi }));
   }, [bmi]);
 
   const update = (field, value) => setForm(f => ({ ...f, [field]: value }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const ok = saveProfile(form);
-    if (ok) alert('Profile saved');
-    else alert('Could not save profile');
+    try {
+      await saveMedicalProfileToDb(form);
+      setSavedNotice('Profile saved locally and synced to KE-RAG backend!');
+    } catch {
+      setSavedNotice(ok ? 'Profile saved locally (backend offline).' : 'Could not save profile.');
+    }
   };
 
   return (
@@ -122,6 +142,7 @@ export default function MedicalProfile() {
 
         <div className={styles.actions}>
           <button type="submit" className={styles.saveBtn}>Save Profile</button>
+          {savedNotice && <span style={{ marginLeft: 12, color: 'var(--primary-green)', fontWeight: 600 }}>{savedNotice}</span>}
         </div>
       </form>
     </section>

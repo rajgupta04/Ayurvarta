@@ -4,11 +4,7 @@ import { Link } from 'react-router-dom';
 import { getHistory } from '../utils/assessmentStorage';
 import { loadProfile } from '../utils/profileStorage';
 import { Line, Doughnut } from 'react-chartjs-2';
-import {
-  generatePersonalizedAdvice,
-  isAiConfigured,
-  getGroqModel,
-} from '../api/aiService';
+import { generatePersonalizedAdvice, DEFAULT_MODEL } from '../api/aiService';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -22,13 +18,45 @@ import {
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend);
 
+function renderBold(str) {
+  const parts = str.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+  );
+}
+
+function FormattedAdvice({ text }) {
+  if (!text) return null;
+  return (
+    <div>
+      {text.split('\n').map((line, i) => {
+        const t = line.trim();
+        if (!t) return <div key={i} style={{ height: 6 }} />;
+        if (t.startsWith('#')) {
+          return <h4 key={i} style={{ margin: '10px 0 4px', color: 'var(--primary-green)' }}>{t.replace(/^#+\s*/, '')}</h4>;
+        }
+        if (t.startsWith('- ') || t.startsWith('* ') || t.startsWith('•')) {
+          return (
+            <div key={i} style={{ display: 'flex', gap: 6, margin: '2px 0 2px 6px' }}>
+              <span style={{ color: 'var(--secondary-orange)', fontWeight: 700 }}>•</span>
+              <span>{renderBold(t.replace(/^[-*•]\s*/, ''))}</span>
+            </div>
+          );
+        }
+        return <p key={i} style={{ margin: '4px 0' }}>{renderBold(t)}</p>;
+      })}
+    </div>
+  );
+}
+
 export default function PersonalAI() {
   const history = useMemo(() => getHistory(), []);
   const profile = useMemo(() => loadProfile(), []);
   const [advice, setAdvice] = useState('');
+  const [citations, setCitations] = useState([]);
+  const [ragMeta, setRagMeta] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [hasKey] = useState(isAiConfigured());
-  const currentModel = getGroqModel();
+  const [errorMsg, setErrorMsg] = useState('');
 
   const latest = {
     prakriti: history.prakriti?.[0]?.scores || null,
@@ -47,8 +75,10 @@ export default function PersonalAI() {
   const lineData = {
     labels: vikritiSeries?.map(v => new Date(v.ts).toLocaleDateString()) || [],
     datasets: [
-      { label: 'Sama', data: vikritiSeries?.map(v => v.scores?.Sama||0) || [], borderColor: '#3d5a46', backgroundColor: 'rgba(61,90,70,0.15)', tension: 0.3, fill: true },
-      { label: 'Tikshna', data: vikritiSeries?.map(v => v.scores?.Tikshna||0) || [], borderColor: '#e67e22', backgroundColor: 'rgba(230,126,34,0.15)', tension: 0.3, fill: true },
+      { label: 'Sama', data: vikritiSeries?.map(v => v.scores?.Sama||0) || [], borderColor: '#3d5a46', backgroundColor: 'rgba(61,90,70,0.12)', tension: 0.3, fill: true },
+      { label: 'Vishama', data: vikritiSeries?.map(v => v.scores?.Vishama||0) || [], borderColor: '#7f8c8d', backgroundColor: 'rgba(127,140,141,0.12)', tension: 0.3, fill: true },
+      { label: 'Tikshna', data: vikritiSeries?.map(v => v.scores?.Tikshna||0) || [], borderColor: '#e67e22', backgroundColor: 'rgba(230,126,34,0.12)', tension: 0.3, fill: true },
+      { label: 'Manda', data: vikritiSeries?.map(v => v.scores?.Manda||0) || [], borderColor: '#16a085', backgroundColor: 'rgba(22,160,133,0.12)', tension: 0.3, fill: true },
     ]
   };
 
@@ -60,29 +90,14 @@ export default function PersonalAI() {
 
   const generateAdvice = async () => {
     setBusy(true);
+    setErrorMsg('');
     try {
-      const input = makeAdviceInput();
-      if (isAiConfigured()) {
-        const text = await generatePersonalizedAdvice(input);
-        setAdvice(text || 'No advice generated.');
-      } else {
-        // Fallback: heuristic advice
-        const p = profile || {};
-        const tips = [];
-        if (latest.agni) {
-          const weak = latest.agni.Manda > (latest.agni.Tikshna||0) && latest.agni.Manda > (latest.agni.Sama||0);
-          if (weak) tips.push('Your Agni seems low (Manda). Prefer warm, light meals and sip ginger-infused water.');
-        }
-        if (doshaBlend.Vata >= (doshaBlend.Pitta||0) && doshaBlend.Vata >= (doshaBlend.Kapha||0)) tips.push('Vata tendencies noted. Favor warmth, regularity, and grounding foods like cooked grains and soups.');
-        if (doshaBlend.Pitta > doshaBlend.Vata && doshaBlend.Pitta > doshaBlend.Kapha) tips.push('Pitta tendencies noted. Favor cooling foods, avoid excessive spice, and schedule calming breaks.');
-        if (doshaBlend.Kapha > doshaBlend.Vata && doshaBlend.Kapha > doshaBlend.Pitta) tips.push('Kapha tendencies noted. Favor light, warming meals and get a brisk walk to energize.');
-        if (p.sleepDuration && p.sleepDuration < 7) tips.push('Aim for 7–8 hours of sleep tonight to support balance.');
-        if (p.hydration) tips.push('Keep steady hydration; warm water between meals supports digestion.');
-        setAdvice(`Here’s a concise plan for today (Heuristic Mode):\n\n- ${tips.join('\n- ')}\n\n💡 Tip: Add your Groq API key in frontend/.env to enable deep LLM clinical analysis with ${currentModel}.`);
-      }
+      const res = await generatePersonalizedAdvice(makeAdviceInput());
+      setAdvice(res.advice || 'No advice generated.');
+      setCitations(res.citations || []);
+      setRagMeta({ model: res.model, dominant: res.dominant_dosha, agni: res.agni_state });
     } catch (e) {
-      console.error('Error generating advice:', e);
-      setAdvice(`There was an issue creating advice: ${e.message}`);
+      setErrorMsg(e.message || 'Unable to reach KE-RAG backend API.');
     } finally {
       setBusy(false);
     }
@@ -92,9 +107,9 @@ export default function PersonalAI() {
     <section className={styles.page} data-reveal>
       <div className={styles.headerRow}>
         <div>
-          <h1 className={styles.title}>Your Personal AI</h1>
+          <h1 className={styles.title}>Your Personal KE-RAG AI</h1>
           <div className={styles.subtitle}>
-            Clinical guidance powered by Groq (<code>{currentModel}</code>)
+            Ontology-grounded guidance powered by Groq (<code>{ragMeta?.model || DEFAULT_MODEL}</code>)
           </div>
         </div>
         <Link className={styles.backLink} to="/dashboard">← Back to Dashboard</Link>
@@ -119,24 +134,34 @@ export default function PersonalAI() {
         </div>
 
         <div className={styles.card}>
-          <h3>Guided Advice</h3>
+          <h3>Guided Clinical Advice</h3>
           <div className={styles.actions}>
             <button className={styles.btn} onClick={generateAdvice} disabled={busy}>
-              {busy ? 'Generating with Groq…' : 'Generate Advice'}
+              {busy ? 'Running KE-RAG + Groq…' : 'Generate Grounded Advice'}
             </button>
-            {!hasKey && (
-              <span className={styles.notice}>
-                Set <code>REACT_APP_GROQ_API_KEY</code> in <code>.env</code> for Groq AI responses.
+            {ragMeta && (
+              <span className={styles.notice} style={{ background: '#eef7f1', color: '#215435' }}>
+                Dosha: <strong>{ragMeta.dominant}</strong> • Agni: <strong>{ragMeta.agni}</strong>
               </span>
             )}
           </div>
-          <div className={styles.advice} style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>
-            {advice || 'Click “Generate Advice” to see personalized suggestions.'}
+          {errorMsg && <div className={styles.notice} style={{ marginTop: 8 }}>{errorMsg}</div>}
+          <div className={styles.advice} style={{ marginTop: 10 }}>
+            {advice ? <FormattedAdvice text={advice} /> : 'Click “Generate Grounded Advice” to synthesize a personalized brief from your assessments & Ayurvedic food corpus.'}
           </div>
+          {citations.length > 0 && (
+            <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {citations.map((c, idx) => (
+                <span key={idx} className={styles.notice} style={{ background: '#f7f5ec', color: '#3d5a46' }}>
+                  📖 {c.food} — {c.source}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={styles.card}>
-          <h3>Recent Trends</h3>
+          <h3>Recent Vikriti Trends</h3>
           {vikritiSeries?.length ? (
             <Line data={lineData} options={{ responsive: true, plugins: { legend: { position: 'bottom' } } }} />
           ) : (
