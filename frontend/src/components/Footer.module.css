@@ -1,37 +1,41 @@
 .footer {
-  background-color: var(--primary-green);
-  color: var(--cream-bg);
-  padding: 60px 20px 24px;
+  background: linear-gradient(180deg, #173024 0%, #0d1f18 100%);
+  color: #e8ece6;
+  padding: 56px 20px 24px;
+  border-top: 1px solid rgba(226, 248, 228, 0.16);
 }
 
 .footerContainer {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 32px;
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
 }
 
 .footerColumn {
-  min-width: 220px;
+  min-width: 200px;
 }
 
 .logo {
-  width: 120px;
-  margin-bottom: 16px;
+  width: 88px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
 .footerColumn h4 {
-  font-family: 'Playfair Display', serif;
-  font-size: 18px;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
   margin-bottom: 12px;
-  color: #fff;
+  color: var(--lotus-gold);
 }
 
 .footerColumn p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #e7e7e7;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: rgba(247, 245, 236, 0.8);
 }
 
 .footerColumn ul {
@@ -41,68 +45,92 @@
 }
 
 .footerColumn li {
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .footerColumn a {
-  color: #e7e7e7;
+  color: rgba(247, 245, 236, 0.84);
   text-decoration: none;
+  font-size: 0.92rem;
+  transition: color 0.18s ease;
 }
 
 .footerColumn a:hover {
-  color: var(--accent-yellow);
+  color: var(--lotus-gold);
 }
 
 .socialIcons {
   display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 
 .socialIcons a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 .socialIcons a:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.48);
+  transform: translateY(-2px);
 }
 
 .newsletterForm input {
   width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 6px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
   margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  font-family: inherit;
+  outline: none;
+}
+
+.newsletterForm input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.newsletterForm input:focus {
+  border-color: var(--lotus-gold);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .newsletterForm button {
   width: 100%;
-  padding: 10px 12px;
-  background: var(--secondary-orange);
+  padding: 10px 14px;
+  background: var(--emerald-pill-gradient);
   color: #fff;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid rgba(226, 248, 228, 0.35);
+  border-radius: 9999px;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .newsletterForm button:hover {
-  background: #d66a44;
+  background: var(--emerald-pill-hover);
+  transform: translateY(-1px);
 }
 
 .footerBottom {
-  margin-top: 32px;
+  margin-top: 36px;
   text-align: center;
-  border-top: 1px solid rgba(255,255,255,0.15);
-  padding-top: 16px;
-  color: #cfcfcf;
-  font-size: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 18px;
+  color: rgba(247, 245, 236, 0.66);
+  font-size: 0.85rem;
 }
 
 @media (max-width: 900px) {
@@ -113,29 +141,29 @@
 
 @media (max-width: 540px) {
   .footer {
-    padding: 40px 16px 20px;
+    padding: 40px 16px 24px;
   }
-  
+
   .footerContainer {
     grid-template-columns: 1fr;
     gap: 24px;
     text-align: center;
   }
-  
+
   .footerColumn {
     min-width: auto;
   }
-  
+
   .logo {
-    width: 100px;
+    width: 84px;
     margin: 0 auto 12px;
     display: block;
   }
-  
+
   .socialIcons {
     justify-content: center;
   }
-  
+
   .newsletterForm {
     max-width: 280px;
     margin: 0 auto;

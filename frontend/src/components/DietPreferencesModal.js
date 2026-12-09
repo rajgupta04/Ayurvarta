@@ -1,6 +1,30 @@
-// Commit on 2026-02-14
 import React, { useState } from 'react';
+import { Sparkles, X, Plus } from 'lucide-react';
 import styles from './DietPreferencesModal.module.css';
+
+const DIET_TYPES = [
+  { id: 'vegetarian', label: 'Vegetarian' },
+  { id: 'vegan', label: 'Vegan' },
+  { id: 'jain', label: 'Jain' },
+  { id: 'non-vegetarian', label: 'Non-Vegetarian' },
+];
+
+const SEASONS = [
+  { value: 'spring', label: 'Vasanta (Spring)' },
+  { value: 'summer', label: 'Grishma (Summer)' },
+  { value: 'monsoon', label: 'Varsha (Monsoon)' },
+  { value: 'autumn', label: 'Sharad (Autumn)' },
+  { value: 'winter', label: 'Hemanta / Shishira (Winter)' },
+];
+
+const CUISINES = ['North Indian', 'South Indian', 'Gujarati', 'Bengali', 'Punjabi', 'Continental'];
+const COMMON_ALLERGIES = ['Dairy', 'Gluten', 'Peanuts', 'Soy', 'Tree Nuts', 'Shellfish'];
+const GOAL_PRESETS = [
+  'Improve digestion and reduce bloating',
+  'Boost daily energy and mental clarity',
+  'Calm inflammation and body heat',
+  'Restore sleep quality and reduce anxiety',
+];
 
 const DietPreferencesModal = ({ isOpen, onClose, onSubmit }) => {
   const [preferences, setPreferences] = useState({
@@ -8,7 +32,7 @@ const DietPreferencesModal = ({ isOpen, onClose, onSubmit }) => {
     allergies: [],
     cuisine: ['North Indian'],
     season: 'winter',
-    primaryGoal: 'Improve energy levels and reduce anxiety'
+    primaryGoal: 'Improve digestion and balance doshas',
   });
 
   const [allergyInput, setAllergyInput] = useState('');
@@ -18,125 +42,187 @@ const DietPreferencesModal = ({ isOpen, onClose, onSubmit }) => {
     onSubmit(preferences);
   };
 
-  const addAllergy = () => {
-    if (allergyInput.trim() && !preferences.allergies.includes(allergyInput.trim())) {
-      setPreferences(prev => ({
+  const addAllergy = (value) => {
+    const clean = (value ?? allergyInput).trim();
+    if (!clean) return;
+    const exists = preferences.allergies.some((a) => a.toLowerCase() === clean.toLowerCase());
+    if (!exists) {
+      setPreferences((prev) => ({
         ...prev,
-        allergies: [...prev.allergies, allergyInput.trim()]
+        allergies: [...prev.allergies, clean],
       }));
-      setAllergyInput('');
     }
+    if (value === undefined) setAllergyInput('');
   };
 
   const removeAllergy = (allergy) => {
-    setPreferences(prev => ({
+    setPreferences((prev) => ({
       ...prev,
-      allergies: prev.allergies.filter(a => a !== allergy)
+      allergies: prev.allergies.filter((a) => a !== allergy),
     }));
   };
 
-  const updateCuisine = (cuisine, checked) => {
-    setPreferences(prev => ({
-      ...prev,
-      cuisine: checked 
-        ? [...prev.cuisine, cuisine]
-        : prev.cuisine.filter(c => c !== cuisine)
-    }));
+  const toggleCuisine = (cuisine) => {
+    setPreferences((prev) => {
+      const exists = prev.cuisine.includes(cuisine);
+      const next = exists
+        ? prev.cuisine.filter((c) => c !== cuisine)
+        : [...prev.cuisine, cuisine];
+      return { ...prev, cuisine: next.length ? next : [cuisine] };
+    });
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className={styles.modal}>
+    <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="diet-pref-title">
       <div className={styles.modalContent}>
-        <h2>Diet Plan Preferences</h2>
-        <p>Please provide your preferences to generate a personalized diet plan</p>
-        
+        <div className={styles.modalHeader}>
+          <div>
+            <span className={styles.eyebrow}>
+              <Sparkles size={13} />
+              Personalized RAG Configuration
+            </span>
+            <h2 id="diet-pref-title">Configure Dietary Preferences</h2>
+            <p className={styles.subtitle}>
+              Tailor your Ayurvedic meal synthesis to your seasonal Ritu, cuisine, and allergen exclusions.
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className={styles.closeBtn} aria-label="Close modal">
+            <X size={18} />
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit} className={styles.form}>
-          {/* Diet Type */}
           <div className={styles.section}>
             <h3>Diet Type</h3>
-            <div className={styles.radioGroup}>
-              {['vegetarian', 'non-vegetarian', 'vegan', 'jain'].map(type => (
-                <label key={type} className={styles.radioLabel}>
-                  <input
-                    type="radio"
-                    name="dietType"
-                    value={type}
-                    checked={preferences.dietType === type}
-                    onChange={(e) => setPreferences(prev => ({...prev, dietType: e.target.value}))}
-                  />
-                  <span>{type.charAt(0).toUpperCase() + type.slice(1)}</span>
-                </label>
-              ))}
+            <div className={styles.pillGrid}>
+              {DIET_TYPES.map((type) => {
+                const active = preferences.dietType === type.id;
+                return (
+                  <button
+                    key={type.id}
+                    type="button"
+                    onClick={() => setPreferences((prev) => ({ ...prev, dietType: type.id }))}
+                    className={`${styles.choicePill} ${active ? styles.choicePillActive : ''}`}
+                  >
+                    {type.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Season */}
           <div className={styles.section}>
-            <h3>Current Season</h3>
-            <select 
+            <h3>Current Season (Ritucharya)</h3>
+            <select
               value={preferences.season}
-              onChange={(e) => setPreferences(prev => ({...prev, season: e.target.value}))}
+              onChange={(e) => setPreferences((prev) => ({ ...prev, season: e.target.value }))}
               className={styles.select}
             >
-              <option value="spring">Spring</option>
-              <option value="summer">Summer</option>
-              <option value="monsoon">Monsoon</option>
-              <option value="autumn">Autumn</option>
-              <option value="winter">Winter</option>
+              {SEASONS.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
             </select>
           </div>
 
-          {/* Cuisine Preferences */}
           <div className={styles.section}>
-            <h3>Cuisine Preferences</h3>
-            <div className={styles.checkboxGroup}>
-              {['North Indian', 'South Indian', 'Gujarati', 'Bengali', 'Punjabi', 'Continental'].map(cuisine => (
-                <label key={cuisine} className={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={preferences.cuisine.includes(cuisine)}
-                    onChange={(e) => updateCuisine(cuisine, e.target.checked)}
-                  />
-                  <span>{cuisine}</span>
-                </label>
-              ))}
+            <h3>Cuisine Preferences (Satmaya)</h3>
+            <div className={styles.pillGrid}>
+              {CUISINES.map((cuisine) => {
+                const active = preferences.cuisine.includes(cuisine);
+                return (
+                  <button
+                    key={cuisine}
+                    type="button"
+                    onClick={() => toggleCuisine(cuisine)}
+                    className={`${styles.choicePill} ${active ? styles.choicePillActive : ''}`}
+                  >
+                    {cuisine}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Allergies */}
           <div className={styles.section}>
-            <h3>Food Allergies</h3>
+            <h3>Hard Allergen Exclusions</h3>
+            <div className={styles.quickTags}>
+              {COMMON_ALLERGIES.map((item) => {
+                const selected = preferences.allergies.some((a) => a.toLowerCase() === item.toLowerCase());
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => (selected ? removeAllergy(item) : addAllergy(item))}
+                    className={`${styles.quickChip} ${selected ? styles.quickChipSelected : ''}`}
+                  >
+                    {selected ? '✓ ' : '+ '}
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className={styles.allergyInput}>
               <input
                 type="text"
-                placeholder="Enter an allergy"
+                placeholder="Add custom allergy (e.g., Sesame, Mustard)"
                 value={allergyInput}
                 onChange={(e) => setAllergyInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addAllergy();
+                  }
+                }}
                 className={styles.input}
               />
-              <button type="button" onClick={addAllergy} className={styles.addBtn}>Add</button>
+              <button type="button" onClick={() => addAllergy()} className={styles.addBtn}>
+                <Plus size={15} />
+                Add
+              </button>
             </div>
-            <div className={styles.allergiesList}>
-              {preferences.allergies.map(allergy => (
-                <span key={allergy} className={styles.allergyTag}>
-                  {allergy}
-                  <button type="button" onClick={() => removeAllergy(allergy)} className={styles.removeBtn}>×</button>
-                </span>
-              ))}
-            </div>
+
+            {preferences.allergies.length > 0 && (
+              <div className={styles.allergiesList}>
+                {preferences.allergies.map((allergy) => (
+                  <span key={allergy} className={styles.allergyTag}>
+                    {allergy}
+                    <button
+                      type="button"
+                      onClick={() => removeAllergy(allergy)}
+                      className={styles.removeBtn}
+                      aria-label={`Remove ${allergy}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Primary Goal */}
           <div className={styles.section}>
-            <h3>Primary Health Goal</h3>
+            <h3>Primary Wellness Goal</h3>
+            <div className={styles.quickTags}>
+              {GOAL_PRESETS.map((goal) => (
+                <button
+                  key={goal}
+                  type="button"
+                  onClick={() => setPreferences((prev) => ({ ...prev, primaryGoal: goal }))}
+                  className={`${styles.quickChip} ${preferences.primaryGoal === goal ? styles.quickChipSelected : ''}`}
+                >
+                  {goal}
+                </button>
+              ))}
+            </div>
             <textarea
               value={preferences.primaryGoal}
-              onChange={(e) => setPreferences(prev => ({...prev, primaryGoal: e.target.value}))}
+              onChange={(e) => setPreferences((prev) => ({ ...prev, primaryGoal: e.target.value }))}
               className={styles.textarea}
-              rows="3"
-              placeholder="e.g., Improve energy levels and reduce anxiety"
+              rows="2"
+              placeholder="Describe your primary health goal..."
             />
           </div>
 
@@ -145,7 +231,8 @@ const DietPreferencesModal = ({ isOpen, onClose, onSubmit }) => {
               Cancel
             </button>
             <button type="submit" className={styles.submitBtn}>
-              Generate Diet Plan
+              <Sparkles size={16} />
+              Generate Ayurvedic Plan
             </button>
           </div>
         </form>

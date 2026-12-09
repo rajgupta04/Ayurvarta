@@ -1,41 +1,86 @@
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .about .hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
   background-size: cover;
   background-position: center;
   text-align: center;
-  padding: 40px 20px;
-  color: white;
+  padding: 64px 28px;
+  color: #ffffff;
+  border: 1px solid rgba(226, 248, 228, 0.24);
+  box-shadow: 0 22px 50px rgba(8, 22, 16, 0.22);
 }
 
-.about .hero h1, .about .hero p {
-    color: white;
+.about .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(13, 31, 24, 0.72) 0%, rgba(28, 56, 39, 0.68) 100%);
+  pointer-events: none;
 }
 
-.tradition, .vision, .team {
-  padding: 40px 20px;
-  background-color: var(--cream-bg);
-  margin-bottom: 20px;
-  border-radius: 10px;
+.about .hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.about .hero h1,
+.about .hero p {
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(4, 18, 12, 0.55);
+}
+
+.tradition,
+.vision,
+.team {
+  padding: 32px 28px;
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(16px);
+  border: var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
 }
 
 .traditionContent {
   display: flex;
-  gap: 20px;
+  gap: 24px;
+  align-items: center;
 }
 
 .teamMembers {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 28px;
 }
 
 .teamMember {
   text-align: center;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(61, 90, 70, 0.14);
+  border-radius: 18px;
+  padding: 20px;
+  min-width: 210px;
 }
 
 .teamMember img {
-  width: 150px;
-  height: 150px;
+  width: 136px;
+  height: 136px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  border: 2px solid var(--primary-green);
+  box-shadow: 0 8px 20px rgba(13, 31, 24, 0.14);
+}
+
+@media (max-width: 760px) {
+  .traditionContent {
+    flex-direction: column;
+  }
 }

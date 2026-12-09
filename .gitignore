@@ -38,6 +38,7 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+!.env.ec2.example
 frontend/.env
 frontend/.env.*
 !frontend/.env.example

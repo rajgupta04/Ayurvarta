@@ -160,54 +160,96 @@ Ayurvarta/
 
 ## 🚀 Quick Start
 
-### Option A: One-Command Full Stack (Docker Compose)
+### Option A: Run Active Website & RAG Backend Locally (Recommended)
 
-Spin up **MongoDB, Redis, Qdrant Vector DB, ML Service, Node.js Backend, and React Frontend** together:
+The React frontend connects directly to the active FastAPI RAG + Ontology + MongoDB/Cosmos DB backend at `../backend/babayogi` on port `8000`.
 
+#### 1. Start the FastAPI RAG & Ontology Backend (`../backend/babayogi`)
 ```bash
-# Set your Groq API key (optional in dev mode; stubbed fallback works out of the box)
-export GROQ_API_KEY="gsk_your_key_here"
+cd ../backend/babayogi
+pip install -r requirements.txt
 
-docker-compose up --build
+# Verify Ayurvedic ontology schemas, cross-references & Viruddha rules
+python -m ontology.verify
+
+# Start the API server (Windows-safe module invocation; or use `uvicorn main:app --reload --port 8000`)
+python -m uvicorn main:app --reload --port 8000
+```
+- API Docs (Swagger UI): `http://localhost:8000/docs`
+- Health Probe: `http://localhost:8000/health`
+
+#### 2. Start the React Frontend (`frontend/`)
+```bash
+cd frontend
+cp .env.example .env          # On Windows PowerShell: Copy-Item .env.example .env
+npm install
+npm test -- --watchAll=false  # Run Jest unit tests
+npm start                     # Starts dev server on http://localhost:3000
 ```
 
-| Service | Local URL | Health Probe |
-| :--- | :--- | :--- |
-| **Frontend SPA** | `http://localhost:3000` | `http://localhost:3000/` |
-| **Core Backend (Node.js)** | `http://localhost:8000` | `http://localhost:8000/health` |
-| **ML Inference Service (Groq)** | `http://localhost:8001` | `http://localhost:8001/health` |
-| **Qdrant Vector Dashboard** | `http://localhost:6333/dashboard` | — |
+#### 3. Production Build & Static Preview (`frontend/`)
+```bash
+cd frontend
+npm run build                 # Outputs optimized bundle to frontend/build/
+npx serve -s build            # Serve production build locally
+```
+
+---
+
+### Option B: Production AWS EC2 & Full-Stack (`docker-compose.ec2.yml`)
+
+To run the production stack (**Nginx + React 19 + FastAPI `babayogi` + MongoDB 7**) with same-origin `/api/` proxying (zero CORS issues, server-side LLM keys, log rotation, and healthchecks), ensure `../backend/babayogi` is cloned next to `Ayurvarta/` and run:
+
+```bash
+cp .env.ec2.example .env      # Add GROQ_API_KEY / GEMINI_API_KEY / JWT_SECRET
+docker compose -f docker-compose.ec2.yml up -d --build
+docker compose -f docker-compose.ec2.yml ps
+curl -s http://localhost/api/ready
+```
+
+- **Production Website (Nginx HTTP):** `http://localhost` (port `80`) & `http://localhost:3000`
+- **API Readiness Probe (DB + Ontology + LLM):** `http://localhost/api/ready`
+- See `../EC2_DOCKER_DEPLOY.md` for full AWS EC2 setup, Security Group rules, and Cosmos DB instructions.
+
+*Note: `Ayurvarta/docker-compose.yml` in this folder runs the polyglot Node.js + ML microservice scaffold (`http://localhost:3000` / `8000` / `8001` / `6333`).*
 
 ---
 
 <details>
-<summary><b>🛠️ Option B: Run Individual Services Locally (Click to Expand)</b></summary>
+<summary><b>🛠️ Option C: Run Individual Microservice Stubs & Verify RAG API (Click to Expand)</b></summary>
 
-#### 1. Core Backend Service (`Node.js 20+`)
+#### 1. Node.js Core Backend Gateway (`Ayurvarta/backend`)
 ```bash
 cd backend
 cp .env.example .env
 npm install
 npm run dev          # Hot-reloads on http://localhost:8000
+npm start            # Production start
 ```
 
-#### 2. ML Inference Service (`Python 3.11+`)
+#### 2. ML Inference Service (`Ayurvarta/ml-service`)
 ```bash
 cd ml-service
 cp .env.example .env
 python -m venv venv
 # Windows: .\venv\Scripts\activate  |  macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --reload --port 8001
+python -m uvicorn app:app --reload --port 8001
 ```
 
-#### 3. Frontend SPA (`React 19`)
+#### 3. Quick RAG Endpoint Verification (`POST /generate-diet-plan`)
 ```bash
-cd frontend
-cp .env.example .env
-npm install
-npm test -- --watchAll=false
-npm start            # Opens http://localhost:3000
+curl -s http://localhost:8000/health
+
+curl -X POST http://localhost:8000/generate-diet-plan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "profile": { "prakriti": {"vata":4,"pitta":7,"kapha":3}, "vikriti": {"vata":3,"pitta":8,"kapha":2} },
+    "health": { "agni": "tikshna", "ama": "low" },
+    "dietPreferences": { "dietType": "vegetarian", "allergies": ["Peanuts"], "cuisine": ["North Indian"] },
+    "environment": { "season": "summer" },
+    "goals": { "primaryGoal": "Reduce acidity and cool body heat" }
+  }'
 ```
 
 </details>

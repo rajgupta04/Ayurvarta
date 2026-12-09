@@ -6,7 +6,7 @@ const proxyTarget = (process.env.REACT_APP_API_BASE_URL || process.env.REACT_APP
 module.exports = function setupProxy(app) {
   // Keep frontend and backend as separate repos while enabling seamless local development.
   app.use(
-    ['/health', '/generate-diet-plan', '/diet-jobs', '/diet-logs', '/auth'],
+    ['/health', '/ready', '/generate-diet-plan', '/diet-jobs', '/diet-logs', '/assessments', '/auth', '/api'],
     createProxyMiddleware({
       target: proxyTarget,
       changeOrigin: true,

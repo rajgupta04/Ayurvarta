@@ -1,15 +1,27 @@
 .page {
-  padding: 16px;
+  padding: 16px 0 40px;
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--dark-glass-bg);
+  color: #ffffff;
+  border: 1px solid rgba(226, 248, 228, 0.22);
+  box-shadow: 0 18px 40px rgba(8, 22, 16, 0.20);
 }
 
-.title { font-size: 22px; margin: 0; }
+.title {
+  font-size: 1.45rem;
+  margin: 0;
+  color: #ffffff;
+}
 
 .controls {
   display: flex;
@@ -20,24 +32,33 @@
 
 .segmented {
   display: inline-flex;
-  border: 1px solid rgba(0,0,0,0.12);
-  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
   overflow: hidden;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.12);
 }
+
 .segment {
   background: transparent;
   border: 0;
-  padding: 8px 12px;
+  padding: 8px 14px;
   cursor: pointer;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
 }
-.segment + .segment { border-left: 1px solid rgba(0,0,0,0.08); }
-.active { background: var(--secondary-orange); color: #fff; }
 
-.input, .select {
-  padding: 8px 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+.active {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--hero-sage);
+}
+
+.input,
+.select {
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-dark);
 }
 
 .uidRow {
@@ -47,55 +68,66 @@
 }
 
 .button {
-  background: var(--secondary-orange);
+  background: var(--emerald-pill-gradient);
   color: #fff;
-  border: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
+  border: 1px solid rgba(226, 248, 228, 0.4);
+  padding: 10px 16px;
+  border-radius: 9999px;
+  font-weight: 600;
   cursor: pointer;
 }
-.button.alt { background: #3d5a46; }
-.button.ghost { background: transparent; color: var(--secondary-orange); border: 1px solid var(--secondary-orange); }
 
-/* Sidebar grid removed for single-page layout */
+.button.alt {
+  background: rgba(255, 255, 255, 0.18);
+}
 
-
+.button.ghost {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--deep-green);
+  border: 1px solid rgba(61, 90, 70, 0.25);
+}
 
 .stageCard {
-  background: var(--cream-bg);
-  border: 1px solid rgba(0,0,0,0.06);
-  border-radius: 14px;
-  padding: 12px;
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(16px);
+  border: var(--glass-border);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: var(--glass-shadow);
 }
 
 .videoStageSingle {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 12px;
   min-height: 420px;
 }
 
 .videoBox {
-  background: #000;
-  border-radius: 10px;
+  background: #081610;
+  border-radius: 16px;
   position: relative;
   overflow: hidden;
   height: 420px;
+  border: 1px solid rgba(226, 248, 228, 0.16);
 }
 
 .videoBox label {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(61,90,70,0.85);
+  top: 10px;
+  left: 10px;
+  background: rgba(13, 31, 24, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .hint {
-  margin-top: 8px;
-  color: #666;
-  font-size: 13px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
 }

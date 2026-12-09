@@ -129,13 +129,14 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        REACT_APP_API_BASE_URL: ${REACT_APP_API_BASE_URL:-/api}
+        REACT_APP_AGORA_APP_ID: ${REACT_APP_AGORA_APP_ID:-}
+        REACT_APP_GROQ_MODEL: ${REACT_APP_GROQ_MODEL:-openai/gpt-oss-120b}
     container_name: ayurvarta-frontend
     restart: unless-stopped
     ports:
-      - "3000:3000"
-    environment:
-      - REACT_APP_API_BASE_URL=http://localhost:8000
-      - REACT_APP_AGORA_APP_ID=${REACT_APP_AGORA_APP_ID:-mock_agora_id}
+      - "3000:80"
     depends_on:
       - backend
     networks:

@@ -10,25 +10,26 @@ const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 export const DEFAULT_GROQ_MODEL = process.env.REACT_APP_GROQ_MODEL || 'llama-3.3-70b-versatile';
 
 export function isGroqConfigured() {
-  return Boolean(process.env.REACT_APP_GROQ_API_KEY);
+  return Boolean(process.env.REACT_APP_GROQ_API_KEY || API_BASE);
 }
 
 /**
- * Call Groq Chat Completions directly (dev/client fallback) or via Core Backend AI proxy.
+ * Call backend AI proxy first (keeps server keys private in production) or Groq directly in local dev.
  */
 export async function sendAyurvedaChat({ messages = [], systemPrompt = '', temperature = 0.6, maxTokens = 1024 }) {
   const groqKey = process.env.REACT_APP_GROQ_API_KEY;
 
-  // 1. Prefer server-side backend proxy when authenticated and backend URL is configured
+  // 1. Prefer server-side backend proxy whenever backend URL is configured
   const token = getAccessToken();
-  if (API_BASE && token) {
+  if (API_BASE) {
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
       const proxyRes = await fetch(`${API_BASE}/api/v1/ai/chat`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: JSON.stringify({ messages, systemPrompt, temperature, maxTokens }),
       });
       if (proxyRes.ok) {

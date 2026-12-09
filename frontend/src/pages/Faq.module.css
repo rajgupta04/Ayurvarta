@@ -1,64 +1,92 @@
-/* FAQ page styles with alternating backgrounds and borders */
 .faqPage {
-  max-width: 900px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 64px 24px;
+  padding: 24px 12px 56px;
 }
 
-.title { text-align: center; font-size: 36px; margin: 0 0 8px; }
-.sub { text-align: center; color: var(--text-muted); margin-bottom: 28px; }
+.title {
+  text-align: center;
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  margin: 0 0 8px;
+  color: var(--deep-green);
+}
 
-.list { display: grid; gap: 14px; }
+.sub {
+  text-align: center;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+}
 
 .item {
-  border-radius: 12px;
+  border-radius: 18px;
   overflow: hidden;
-  border: 2px solid transparent;
+  border: 1px solid rgba(61, 90, 70, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--glass-shadow);
+}
+
+.item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow-hover);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
+  gap: 14px;
+  padding: 18px 20px;
   cursor: pointer;
 }
 
-.q { font-weight: 700; }
+.q {
+  font-weight: 700;
+  font-size: 1rem;
+}
 
 .toggleBtn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 2px solid currentColor;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  font-size: 20px;
+  font-size: 19px;
   line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .answer {
-  padding: 0 18px 16px 18px;
-  color: var(--text-dark);
+  padding: 0 20px 18px;
+  line-height: 1.6;
+  font-size: 0.94rem;
 }
 
-/* Alternating colors: odd orange bg with white border, even white bg with orange border */
-.odd { background: var(--secondary-orange); border-color: #fff; color: #fff; }
-.odd .q { color: #fff; }
-.odd .toggleBtn { color: #fff; }
-.odd .answer { color: #fff; }
+.odd {
+  background: var(--dark-glass-bg);
+  border-color: rgba(226, 248, 228, 0.24);
+  color: #ffffff;
+}
+.odd .q { color: #ffffff; }
+.odd .toggleBtn { color: var(--lotus-gold); }
+.odd .answer { color: rgba(247, 245, 236, 0.88); }
 
-.even { background: #fff; border-color: var(--secondary-orange); color: var(--text-dark); }
+.even {
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(16px);
+  border-color: rgba(61, 90, 70, 0.18);
+  color: var(--text-dark);
+}
 .even .q { color: var(--deep-green); }
-.even .toggleBtn { color: var(--secondary-orange); }
+.even .toggleBtn { color: var(--primary-green); }
 .even .answer { color: var(--text-muted); }
 
-/* expansion */
 .collapsed { display: none; }
-
-/* hover affordance */
-.item:hover { transform: translateY(-2px); transition: transform .18s ease; }

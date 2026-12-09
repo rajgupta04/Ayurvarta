@@ -1,26 +1,46 @@
 :root {
+  /* Core Botanical & Hero Palette */
   --primary-green: #3D5A46;
+  --deep-green: #1e3a24;
+  --hero-obsidian: #0d1f18;
+  --hero-emerald: #173326;
+  --hero-sage: #2f513b;
   --secondary-orange: #E8835B;
   --accent-yellow: #D3C397;
+  --lotus-gold: #fce7b2;
+  --mint-glow: #b0ffa2;
   --accent-teal: #4B7D8A;
   --cream-bg: #F7F5EC;
-  --text-dark: #333;
-  --text-light: #777;
-  /* New tokens used in Home */
-  --deep-green: #274536;
-  --text-color: #2b2b2b;
-  --text-muted: #666a6a;
+  --text-dark: #1f2d24;
+  --text-light: #6b786f;
+  --text-color: #1f2d24;
+  --text-muted: #58685e;
 
   /* Theme extensions */
-  --green-50: #eef3f0;
-  --green-100: #d7e2db;
+  --green-50: #eef5f0;
+  --green-100: #d3e5d7;
   --green-600: #2f4b3a;
-  --green-700: #21372a;
-  --orange-50: #fff2ec;
-  --orange-100: #ffe3d6;
+  --green-700: #1b3424;
+  --orange-50: #fff3ed;
+  --orange-100: #ffe1d3;
   --orange-600: #cf6f4c;
   --orange-700: #b85f40;
-  --theme-gradient: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-orange) 100%);
+
+  /* Hero Liquid Glass Design Tokens */
+  --font-display: 'Migano', 'Playfair Display', 'Lora', Georgia, serif;
+  --font-body: 'Lora', Georgia, serif;
+  --theme-gradient: linear-gradient(135deg, #2b5438 0%, #1e3a24 55%, #0d1f18 100%);
+  --emerald-pill-gradient: linear-gradient(160deg, rgba(64, 108, 70, 0.92) 0%, rgba(30, 58, 36, 0.96) 100%);
+  --emerald-pill-hover: linear-gradient(160deg, rgba(78, 128, 84, 0.96) 0%, rgba(38, 74, 46, 0.98) 100%);
+  --glass-surface: rgba(255, 255, 255, 0.78);
+  --glass-surface-strong: rgba(255, 255, 255, 0.90);
+  --glass-cream: rgba(247, 245, 236, 0.84);
+  --glass-border: 1px solid rgba(61, 90, 70, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 16px 40px rgba(13, 31, 24, 0.08), 0 2px 8px rgba(13, 31, 24, 0.04);
+  --glass-shadow-hover: 0 22px 48px rgba(13, 31, 24, 0.13), 0 4px 12px rgba(13, 31, 24, 0.06);
+  --dark-glass-bg: linear-gradient(155deg, rgba(16, 40, 29, 0.94) 0%, rgba(28, 58, 40, 0.92) 55%, rgba(13, 31, 24, 0.96) 100%);
+
   /* Lotus cursor (emoji-based SVG) */
   --lotus-cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><text x='8' y='52' font-size='48'>🪷</text></svg>") 16 16, auto;
 }
@@ -40,6 +60,8 @@ html {
 #root {
   min-height: 100vh;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Utility visibility helpers */
@@ -50,8 +72,14 @@ html {
 }
 
 body {
-  font-family: 'Lora', serif;
+  font-family: var(--font-body);
   color: var(--text-dark);
+  background-color: #f5f3ea;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 12% 0%, rgba(64, 108, 70, 0.11) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 45% at 88% 8%, rgba(211, 195, 151, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(30, 58, 36, 0.08) 0%, transparent 65%);
+  background-attachment: fixed;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
@@ -61,19 +89,23 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Lora', serif;
-  color: var(--primary-green);
+  font-family: var(--font-display);
+  color: var(--deep-green);
+  letter-spacing: 0.01em;
 }
 
 a {
   text-decoration: none;
   color: var(--primary-green);
+  transition: color 0.18s ease;
 }
 
 .container {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px 20px 48px;
+  flex: 1;
 }
 
 .fullBleedMain {
@@ -81,25 +113,39 @@ a {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  flex: 1;
 }
 
+/* Shared Hero-Matched Glass Surface & Pill Primitives */
+.heroBannerCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 28px 32px;
+  background: var(--dark-glass-bg);
+  color: #ffffff;
+  border: 1px solid rgba(226, 248, 228, 0.24);
+  box-shadow: 0 20px 48px rgba(8, 22, 16, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  margin-bottom: 24px;
+}
+
+.heroBannerCard h1,
+.heroBannerCard h2,
+.heroBannerCard h3 {
+  color: #ffffff;
+}
 
 /* -------- Theme utilities (opt-in) -------- */
 .u-text-green { color: var(--primary-green) !important; }
 .u-text-orange { color: var(--secondary-orange) !important; }
-.u-bg-green { background: var(--primary-green) !important; color: #fff !important; }
+.u-bg-green { background: var(--emerald-pill-gradient) !important; color: #fff !important; }
 .u-bg-orange { background: var(--secondary-orange) !important; color: #fff !important; }
 .u-border-green { border-color: var(--primary-green) !important; }
 .u-border-orange { border-color: var(--secondary-orange) !important; }
-.u-chip { display:inline-block; padding:6px 10px; border-radius: 999px; border:1px solid rgba(0,0,0,0.08); font-weight:700; }
-.u-chip--green { background: var(--green-50); color: var(--primary-green); border-color: var(--green-100); }
-.u-chip--orange { background: var(--orange-50); color: var(--secondary-orange); border-color: var(--orange-100); }
+.u-chip { display: inline-block; padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(61, 90, 70, 0.16); font-weight: 600; backdrop-filter: blur(8px); }
+.u-chip--green { background: var(--green-50); color: var(--deep-green); border-color: var(--green-100); }
+.u-chip--orange { background: var(--orange-50); color: var(--orange-700); border-color: var(--orange-100); }
 .u-gradient { background: var(--theme-gradient); color: #fff; }
-
-
-/* Cursor styles moved to public/index.html to reference %PUBLIC_URL% */
-
-/* Removed custom leaf cursor to restore default cursors */
 
 /* ---------- Animations & Reveals ---------- */
 @keyframes fadeUp {
@@ -114,7 +160,6 @@ a {
 
 .reveal { opacity: 0; will-change: transform, opacity; }
 .reveal.in-view { opacity: 1; }
-/* Safety fallback: if JS fails, reveal after short delay */
 @supports (animation: fadeUp) {
   .reveal:not(.in-view) { animation: none; }
 }
@@ -126,23 +171,19 @@ a {
     -webkit-overflow-scrolling: touch;
     position: relative;
   }
-  
-  /* Prevent horizontal overflow */
+
   .container, [class*="Container"], [class*="container"] {
     max-width: 100vw;
     overflow-x: hidden;
   }
-  
-  /* Fix common layout issues */
+
   img, svg {
     max-width: 100%;
     height: auto;
   }
-  
-  /* Ensure proper touch targets */
+
   button, a, [role="button"] {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 40px;
   }
 }
 
